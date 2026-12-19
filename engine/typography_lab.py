@@ -172,6 +172,13 @@ TYPOGRAPHY_CRAFT_RULES: List[str] = [
     "Limit body copy width to 52–66ch (`max-width: 60ch`) and keep body line-height between 1.55 and 1.7 for effortless readability.",
 ]
 
+LOGO_LOCKUP_CRAFT_RULES: List[str] = [
+    "NEVER use a lazy single text letter inside a plain rounded square (e.g. `[P]`) as a brand logo.",
+    "Craft a clean, bespoke geometric SVG emblem (2–3 balanced vector strokes/shapes representing the domain) and ship a matching `favicon.svg`.",
+    "Use a proper 2-line stacked Brand Lockup: tight-tracked bold primary name on top + small uppercase wide-tracked (`0.12em`) descriptor subtitle below — never cramp firm name and subtitle inline on one line.",
+    "Maintain optical alignment between the SVG emblem height (36–40px) and the combined height of the 2-line wordmark lockup.",
+]
+
 
 def get_typography_recommendations(target: str = "ALL", search: str = "") -> Dict:
     tgt = (target or "ALL").upper()
@@ -191,4 +198,5 @@ def get_typography_recommendations(target: str = "ALL", search: str = "") -> Dic
         "systems": systems,
         "kinetic_text_patterns": KINETIC_TEXT_PATTERNS,
         "craft_rules": TYPOGRAPHY_CRAFT_RULES,
+        "logo_lockup_rules": LOGO_LOCKUP_CRAFT_RULES,
     }
