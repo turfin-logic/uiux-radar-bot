@@ -3,7 +3,10 @@ import tempfile
 import unittest
 
 from engine.curator import curate_and_reverse_engineer, format_uiux_brief, load_seen_ids, save_seen_ids
+from engine.free_assets import search_free_icons
 from engine.re_inspector import is_safe_public_url, reverse_engineer_ui_surface
+from engine.theme_compiler import compile_full_design_pack, wcag_contrast_ratio
+from mcp_server import process_jsonrpc
 
 
 class TestUIUXRadarBot(unittest.TestCase):
@@ -66,6 +69,41 @@ class TestUIUXRadarBot(unittest.TestCase):
         self.assertTrue(is_safe_public_url("https://tympanus.net/codrops/"))
         self.assertFalse(is_safe_public_url("http://127.0.0.1:3000"))
         self.assertFalse(is_safe_public_url("http://169.254.169.254/latest/meta-data"))
+
+    def test_multi_engine_compiler_wcag_iconify_and_mcp(self):
+        wcag = wcag_contrast_ratio("#ffffff", "#0b0d12")
+        self.assertTrue(wcag["aa_normal"])
+        self.assertTrue(wcag["aaa_normal"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            re_info = {
+                "inspected_url": "https://example.org",
+                "http_status": 200,
+                "stylesheets_parsed": 1,
+                "license_verdict": "STUDY_PATTERNS_ONLY",
+                "colors": ["#0b0d12", "#6366f1", "#f8fafc"],
+                "css_tokens": ["--primary: #6366f1"],
+                "fonts": ["Inter"],
+                "detected_stack": ["Tailwind CSS"],
+                "ux_checks": ["dark-mode-ready"],
+            }
+            pack = compile_full_design_pack("example.org", re_info, tmp)
+            for p in pack["files"].values():
+                self.assertTrue(os.path.exists(p))
+
+        icons = search_free_icons(
+            "sword",
+            pack="game",
+            fetcher=lambda _: {"total": 1, "icons": ["game-icons:broadsword"], "collections": {"game-icons": {"name": "Game Icons", "license": {"spdx": "CC-BY-3.0"}}}},
+        )
+        self.assertEqual(icons["icons"][0]["id"], "game-icons:broadsword")
+
+        init_r = process_jsonrpc({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
+        self.assertEqual(init_r["result"]["serverInfo"]["name"], "uiux-radar-mcp")
+        tools_r = process_jsonrpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
+        self.assertEqual(len(tools_r["result"]["tools"]), 5)
+        call_r = process_jsonrpc({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "check_wcag_contrast", "arguments": {"fg": "#ffffff", "bg": "#000000"}}})
+        self.assertFalse(call_r["result"]["isError"])
 
 
 if __name__ == "__main__":

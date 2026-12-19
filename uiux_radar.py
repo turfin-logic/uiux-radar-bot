@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-UI/UX Radar Bot v2 — Open-Source Daily UI/UX Hunter & Live Design-Token Reverse-Engineer.
+UI/UX Radar Bot v3 — Universal UI/UX Reverse-Engineering Toolkit & Multi-Engine Design Compiler.
 
-Modes:
-  1. Daily Autonomous Hunt:
+CLI Modes:
+  1. Daily Autonomous Hunt + Visual Gallery:
        python uiux_radar.py --hunt --max 8
-     Discovers verified UI/UX kits across Games, Apps, Websites, and Creative Material,
-     extracts real CSS tokens, and builds `docs/index.html` visual gallery + daily brief.
-
-  2. Instant URL Dissection (`--dissect`):
+  2. Multi-Engine Design Pack Compiler (Web CSS + Flutter + React Native + Godot 4 + DESIGN.md):
+       python uiux_radar.py --compile https://linear.app
+  3. Instant URL Dissection:
        python uiux_radar.py --dissect https://linear.app
-     Reverse-engineers any live public website's real CSS stylesheets into:
-       - vault/dissected/<domain>_tokens.css  (drop straight into your project!)
-       - vault/dissected/<domain>_DESIGN.md   (feed straight into Antigravity/Claude!)
+  4. Free 200k+ SVG Icon Search (Iconify — Lucide, Phosphor, Game Icons, Zero API Key):
+       python uiux_radar.py --icons "sword" --pack game
+  5. MCP Server Mode (connects to Antigravity / Claude Code / Cursor):
+       python mcp_server.py
 """
 
 from __future__ import annotations
@@ -28,16 +28,38 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from collectors.uiux_hunters import fetch_design_rss_feeds, fetch_github_uiux_repos
 from engine.curator import curate_and_reverse_engineer, format_uiux_brief, load_seen_ids, save_seen_ids
+from engine.free_assets import search_free_icons
 from engine.gallery import generate_visual_gallery
 from engine.re_inspector import generate_design_md, generate_tokens_css, reverse_engineer_ui_surface
+from engine.theme_compiler import compile_full_design_pack
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 VAULT_DIR = os.path.join(BASE_DIR, "vault")
 DISSECT_DIR = os.path.join(VAULT_DIR, "dissected")
+COMPILED_DIR = os.path.join(VAULT_DIR, "compiled")
 SEEN_PATH = os.path.join(VAULT_DIR, "seen_uiux.json")
 LATEST_MD = os.path.join(VAULT_DIR, "latest_uiux_brief.md")
 LATEST_JSON = os.path.join(VAULT_DIR, "latest_uiux_catalog.json")
 GALLERY_HTML = os.path.join(BASE_DIR, "docs", "index.html")
+
+
+def run_compile(url: str) -> dict:
+    host = (urlparse(url).hostname or "site").lower()
+    slug = re.sub(r"[^a-z0-9._-]+", "_", host).strip("_") or "site"
+    out_dir = os.path.join(COMPILED_DIR, slug)
+    print(f"[*] Reverse-engineering & compiling 5-engine Design Pack from: {url}")
+    re_info = reverse_engineer_ui_surface(
+        {"title": host, "url": url, "demo_url": url, "license": "STUDY_PATTERNS_ONLY"}
+    )
+    pack = compile_full_design_pack(host, re_info, out_dir)
+    wcag = pack["wcag_text_on_bg"]
+    print(f"[+] Status: HTTP {re_info['http_status']} | Stylesheets parsed: {re_info['stylesheets_parsed']}")
+    print(f"[+] Semantic Roles : bg={pack['roles']['bg']} | surface={pack['roles']['surface']} | text={pack['roles']['text']} | accent={pack['roles']['accent']}")
+    print(f"[+] WCAG Contrast  : {wcag['ratio']}:1 (AA={wcag['aa_normal']} | AAA={wcag['aaa_normal']})")
+    print(f"[+] Compiled Files -> {out_dir}:")
+    for k, p in pack["files"].items():
+        print(f"    - {k}: {p}")
+    return pack
 
 
 def run_dissect(url: str) -> dict:
@@ -56,13 +78,16 @@ def run_dissect(url: str) -> dict:
     with open(md_path, "w", encoding="utf-8") as fh:
         fh.write(generate_design_md(host, re_info))
 
-    print(f"[+] Status: HTTP {re_info['http_status']} | Stylesheets parsed: {re_info['stylesheets_parsed']}")
-    print(f"[+] Colors ({len(re_info['colors'])}): {', '.join(re_info['colors'][:6])}")
-    print(f"[+] Fonts  ({len(re_info['fonts'])}): {', '.join(re_info['fonts'][:4])}")
-    print(f"[+] Stack  : {', '.join(re_info['detected_stack']) or 'Custom'}")
-    print(f"[+] Saved  : {css_path}")
-    print(f"[+] Saved  : {md_path}")
+    print(f"[+] Saved: {css_path} & {md_path}")
     return re_info
+
+
+def run_icons(query: str, pack: str = "all", limit: int = 10) -> dict:
+    res = search_free_icons(query=query, pack=pack, limit=limit)
+    print(f"[+] Iconify Free SVG Search ('{query}', pack={pack}): {res.get('total', 0)} matches")
+    for it in res.get("icons") or []:
+        print(f"    - {it['id']} ({it['license']}) -> {it['svg_url']}")
+    return res
 
 
 def run_hunt(per_category: int = 2, max_total: int = 8, dry_run: bool = False) -> list:
@@ -102,12 +127,6 @@ def run_hunt(per_category: int = 2, max_total: int = 8, dry_run: bool = False) -
         save_seen_ids(SEEN_PATH, seen_ids)
 
     print(f"[+] Wrote {len(curated)} verified UI/UX drops -> {LATEST_MD} & {GALLERY_HTML}")
-    for i, it in enumerate(curated, 1):
-        re_info = it.get("re_inspection") or {}
-        print(
-            f"    {i}. [{it['quality_score']}/99 | {it['category']} | css={re_info.get('stylesheets_parsed',0)} | colors={len(re_info.get('colors',[]))}] "
-            f"{it['title']} ({re_info.get('license_verdict')})"
-        )
     return curated
 
 
@@ -118,15 +137,22 @@ def main() -> None:
         except Exception:
             pass
 
-    parser = argparse.ArgumentParser(description="UI/UX Radar Bot v2 CLI")
-    parser.add_argument("--hunt", action="store_true", help="Run daily UI/UX discovery & reverse-engineering sweep")
-    parser.add_argument("--dissect", type=str, help="Reverse-engineer any live website URL into tokens.css + DESIGN.md")
-    parser.add_argument("--max", type=int, default=8, help="Max curated items per run (default 8)")
+    parser = argparse.ArgumentParser(description="UI/UX Radar Bot v3 CLI")
+    parser.add_argument("--hunt", action="store_true", help="Run daily UI/UX discovery & visual gallery build")
+    parser.add_argument("--compile", type=str, help="Reverse-engineer a live URL into 5 framework themes (Web/Flutter/RN/Godot4/DESIGN.md)")
+    parser.add_argument("--dissect", type=str, help="Reverse-engineer a live URL into tokens.css + DESIGN.md")
+    parser.add_argument("--icons", type=str, help="Search 200,000+ free MIT/CC0 SVG icons (Iconify API)")
+    parser.add_argument("--pack", type=str, default="all", choices=["all", "ui", "game"], help="Icon pack filter for --icons")
+    parser.add_argument("--max", type=int, default=8, help="Max curated items for --hunt (default 8)")
     parser.add_argument("--dry-run", action="store_true", help="Do not update seen_uiux.json")
     args = parser.parse_args()
 
-    if args.dissect:
+    if args.compile:
+        run_compile(args.compile)
+    elif args.dissect:
         run_dissect(args.dissect)
+    elif args.icons:
+        run_icons(args.icons, pack=args.pack)
     elif args.hunt:
         run_hunt(max_total=args.max, dry_run=args.dry_run)
     else:
