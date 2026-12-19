@@ -1,0 +1,72 @@
+import os
+import tempfile
+import unittest
+
+from engine.curator import curate_and_reverse_engineer, format_uiux_brief, load_seen_ids, save_seen_ids
+from engine.re_inspector import is_safe_public_url, reverse_engineer_ui_surface
+
+
+class TestUIUXRadarBot(unittest.TestCase):
+    def test_reverse_engineer_extracts_colors_fonts_stack_and_a11y(self):
+        sample_html = """
+        <!doctype html>
+        <html>
+          <head>
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+            <style>
+              :root { --primary: #6366f1; --surface: #0f172a; }
+              @media (prefers-reduced-motion: reduce) {}
+            </style>
+          </head>
+          <body class="bg-slate-950 dark:text-white">
+            <main data-radix-dialog="true" data-framer-appear-id="hero"></main>
+          </body>
+        </html>
+        """
+        item = {
+            "id": "gh:dev/awesome-ui",
+            "category": "WEBSITE",
+            "title": "dev/awesome-ui",
+            "url": "https://github.com/dev/awesome-ui",
+            "demo_url": "https://awesome-ui.example.org",
+            "license": "MIT",
+        }
+        re_info = reverse_engineer_ui_surface(item, fetcher=lambda _: (200, sample_html))
+        self.assertTrue(re_info["verified_live"])
+        self.assertIn("#6366f1", re_info["colors"])
+        self.assertIn("Space Grotesk", re_info["fonts"])
+        self.assertIn("Tailwind CSS", re_info["detected_stack"])
+        self.assertIn("Radix / shadcn", re_info["detected_stack"])
+        self.assertIn("Framer Motion / Motion", re_info["detected_stack"])
+        self.assertIn("reduced-motion-aware", re_info["ux_checks"])
+        self.assertEqual(re_info["license_verdict"], "REUSABLE (MIT)")
+
+    def test_balanced_category_curation_and_dedupe(self):
+        items = [
+            {"id": "g1", "category": "GAME", "source": "GitHub Open-Source UI/UX", "title": "Godot HUD Kit", "url": "https://github.com/a/g1", "stars": 120, "license": "MIT"},
+            {"id": "a1", "category": "APP", "source": "GitHub Open-Source UI/UX", "title": "SwiftUI Motion", "url": "https://github.com/a/a1", "stars": 200, "license": "MIT"},
+            {"id": "w1", "category": "WEBSITE", "source": "Codrops", "title": "WebGL Scroll", "url": "https://tympanus.net/1", "stars": 0, "license": "STUDY_REFERENCE_ONLY"},
+            {"id": "m1", "category": "MATERIAL", "source": "GitHub Open-Source UI/UX", "title": "Phosphor Icons", "url": "https://github.com/a/m1", "stars": 500, "license": "MIT"},
+        ]
+        curated = curate_and_reverse_engineer(items, seen_ids=set(), per_category=1, max_total=4, html_fetcher=lambda _: (200, "<main></main>"))
+        cats = {c["category"] for c in curated}
+        self.assertEqual(cats, {"GAME", "APP", "WEBSITE", "MATERIAL"})
+
+        md = format_uiux_brief(curated, total_scanned=4, source_health=[{"source": "GitHub UI/UX", "status": "ok", "count": 3}])
+        self.assertIn("UI/UX Radar", md)
+        self.assertIn("Extracted Palette", md)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, "seen.json")
+            save_seen_ids(p, {"g1", "a1"})
+            self.assertEqual(load_seen_ids(p), {"g1", "a1"})
+
+    def test_ssrf_url_guard(self):
+        self.assertTrue(is_safe_public_url("https://tympanus.net/codrops/"))
+        self.assertFalse(is_safe_public_url("http://127.0.0.1:3000"))
+        self.assertFalse(is_safe_public_url("http://169.254.169.254/latest/meta-data"))
+
+
+if __name__ == "__main__":
+    unittest.main()

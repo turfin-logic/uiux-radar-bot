@@ -1,0 +1,53 @@
+name: UI/UX Radar Autonomous Daily Hunt
+
+on:
+  schedule:
+    # Daily at 10:00 AM IST (04:30 UTC)
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  hunt-and-reverse-engineer-uiux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Restore Seen UI/UX Cache (Zero Duplicates)
+        uses: actions/cache@v4
+        with:
+          path: vault/seen_uiux.json
+          key: uiux-seen-${{ github.run_id }}
+          restore-keys: |
+            uiux-seen-
+
+      - name: Run Offline Unit Tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Hunt, Verify & Reverse-Engineer Daily UI/UX Drops
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python uiux_radar.py --hunt --max 8
+
+      - name: Publish Daily UI/UX Digest Issue (GitHub Mobile Push)
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TODAY=$(date -u +%Y-%m-%d)
+          TITLE="🎨 [UI/UX RADAR] Daily Verified Design & RE Drops ($TODAY)"
+          if [ -f vault/latest_uiux_brief.md ]; then
+            EXISTING=$(gh issue list --search "$TITLE" --json title --jq '.[].title' | head -n 1 || true)
+            if [ -z "$EXISTING" ]; then
+              gh issue create --title "$TITLE" --body-file vault/latest_uiux_brief.md
+            fi
+          fi

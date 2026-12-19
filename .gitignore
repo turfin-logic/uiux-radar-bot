@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+vault/latest_uiux_brief.md
+vault/latest_uiux_catalog.json
+vault/seen_uiux.json
+.env
