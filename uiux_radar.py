@@ -33,6 +33,7 @@ from engine.free_assets import search_free_icons
 from engine.gallery import generate_visual_gallery
 from engine.re_inspector import generate_design_md, generate_tokens_css, reverse_engineer_ui_surface
 from engine.theme_compiler import compile_full_design_pack
+from engine.typography_lab import get_typography_recommendations
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 VAULT_DIR = os.path.join(BASE_DIR, "vault")
@@ -155,6 +156,8 @@ def main() -> None:
     parser.add_argument("--category", type=str, default="ALL", help="Category filter for --atlas (ALL/WEBSITE/APP/GAME/MATERIAL)")
     parser.add_argument("--learn-site", type=str, help="Teach the bot a new real-world UI/UX or animated showcase URL (dissects & saves to Atlas)")
     parser.add_argument("--notes", type=str, default="", help="Optional notes when using --learn-site")
+    parser.add_argument("--typography", action="store_true", help="Get curated font pairings, Fontshare/Google CDNs, kinetic text-FX patterns & craft rules")
+    parser.add_argument("--target", type=str, default="ALL", help="Target for --typography (ALL/WEBSITE/APP/GAME)")
     parser.add_argument("--max", type=int, default=12, help="Max curated items for --hunt (default 12)")
     parser.add_argument("--dry-run", action="store_true", help="Do not update seen_uiux.json")
     args = parser.parse_args()
@@ -176,6 +179,13 @@ def main() -> None:
         print(f"[+] UI/UX Real-World Atlas ({len(sites)} verified platforms):")
         for s in sites:
             print(f"    - [{s['cluster']}] {s['name']} -> {s['url']}")
+    elif args.typography:
+        res = get_typography_recommendations(target=args.target)
+        print(f"[+] Typography Lab ({res['count']} pairings for target={res['target']}):")
+        for s in res["systems"]:
+            print(f"    - [{s['target']}] {s['vibe']}: {s['display_font']} + {s['body_font']} + {s['mono_font']}")
+            print(f"      Text-FX: {s['text_fx_recipe']}")
+        print(f"[+] Kinetic Text Patterns: {', '.join(p['name'] for p in res['kinetic_text_patterns'])}")
     elif args.hunt:
         run_hunt(per_category=3, max_total=args.max, dry_run=args.dry_run)
     else:

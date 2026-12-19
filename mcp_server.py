@@ -26,6 +26,7 @@ from collectors.uiux_atlas import learn_reference_site, query_atlas
 from engine.free_assets import search_free_icons
 from engine.re_inspector import reverse_engineer_ui_surface
 from engine.theme_compiler import compile_full_design_pack, wcag_contrast_ratio
+from engine.typography_lab import get_typography_recommendations
 
 
 TOOLS = [
@@ -83,7 +84,7 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "category": {"type": "string", "enum": ["ALL", "GAME", "APP", "WEBSITE", "MATERIAL"]},
+                "category": {"type": "string", "enum": ["ALL", "GAME", "APP", "WEBSITE", "MATERIAL", "TYPOGRAPHY"]},
             },
         },
     },
@@ -93,8 +94,8 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "category": {"type": "string", "enum": ["ALL", "GAME", "APP", "WEBSITE", "MATERIAL"]},
-                "cluster": {"type": "string", "enum": ["ALL", "ANIMATED_COMPONENTS", "WEBGL_3D_GENERATIVE", "WEBSITE_SHOWCASES", "APP_FLOWS_MOODBOARDS", "GAME_UI_HUD", "CUSTOM_LEARNED"]},
+                "category": {"type": "string", "enum": ["ALL", "GAME", "APP", "WEBSITE", "MATERIAL", "TYPOGRAPHY"]},
+                "cluster": {"type": "string", "enum": ["ALL", "ANIMATED_COMPONENTS", "WEBGL_3D_GENERATIVE", "WEBSITE_SHOWCASES", "APP_FLOWS_MOODBOARDS", "GAME_UI_HUD", "TYPOGRAPHY_FOUNDRIES", "CUSTOM_LEARNED"]},
                 "search": {"type": "string", "description": "Optional keyword (e.g. 'particles', 'pinterest', 'gsap', '21st', 'hud')"},
             },
         },
@@ -111,6 +112,17 @@ TOOLS = [
                 "notes": {"type": "string", "description": "Why this site is a strong UI/UX or animation reference"},
             },
             "required": ["url"],
+        },
+    },
+    {
+        "name": "get_typography_system",
+        "description": "Get elite typography pairings (Fontshare Clash Display/Satoshi/Cabinet Grotesk, Instrument Serif, Syne, JetBrains Mono), fluid clamp() scales, kinetic text-FX patterns, and typography craft rules for WEBSITE, APP, or GAME.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "target": {"type": "string", "enum": ["ALL", "WEBSITE", "APP", "GAME"]},
+                "search": {"type": "string", "description": "Optional keyword (e.g. 'luxury', 'hud', 'saas', 'clash', 'serif')"},
+            },
         },
     },
 ]
@@ -169,6 +181,12 @@ def handle_tool_call(name: str, args: dict) -> dict:
             notes=str(args.get("notes") or ""),
         )
 
+    if name == "get_typography_system":
+        return get_typography_recommendations(
+            target=str(args.get("target") or "ALL"),
+            search=str(args.get("search") or ""),
+        )
+
     raise ValueError(f"Unknown tool: {name}")
 
 
@@ -186,7 +204,7 @@ def process_jsonrpc(req: dict) -> dict | None:
             "result": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "uiux-radar-mcp", "version": "4.0.0"},
+                "serverInfo": {"name": "uiux-radar-mcp", "version": "5.0.0"},
             },
         }
     if method == "tools/list":

@@ -20,6 +20,7 @@ CATEGORY_LABELS = {
     "APP": "📱 Mobile App UI & Flows",
     "WEBSITE": "🌐 Website / SaaS Design Systems",
     "MATERIAL": "✨ Creative Material / Motion / Tokens",
+    "TYPOGRAPHY": "🔤 Typography, Foundries & Kinetic Text",
 }
 
 
@@ -48,7 +49,7 @@ def curate_and_reverse_engineer(
     fresh = [it for it in items if it.get("id") not in seen]
 
     # Group by category, best stars / open-source first
-    buckets: Dict[str, List[Dict]] = {"GAME": [], "APP": [], "WEBSITE": [], "MATERIAL": []}
+    buckets: Dict[str, List[Dict]] = {"GAME": [], "APP": [], "WEBSITE": [], "MATERIAL": [], "TYPOGRAPHY": []}
     for it in fresh:
         cat = it.get("category", "WEBSITE")
         buckets.setdefault(cat, []).append(it)
@@ -61,7 +62,7 @@ def curate_and_reverse_engineer(
 
     selected: List[Dict] = []
     selected_ids: Set[str] = set()
-    for cat in ("GAME", "APP", "WEBSITE", "MATERIAL"):
+    for cat in ("GAME", "APP", "WEBSITE", "MATERIAL", "TYPOGRAPHY"):
         for it in buckets.get(cat, [])[:per_category]:
             if len(selected) >= max_total:
                 break

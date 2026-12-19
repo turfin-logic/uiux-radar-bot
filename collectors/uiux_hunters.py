@@ -24,6 +24,7 @@ DESIGN_RSS_FEEDS = [
     ("Codrops (Web Motion & Creative UI)", "WEBSITE", "https://tympanus.net/codrops/feed/", 8),
     ("CodePen Spark (Live Interactive Demos)", "MATERIAL", "https://codepen.io/spark/feed", 8),
     ("Pinterest Awwwards (Real UI/UX Boards)", "WEBSITE", "https://www.pinterest.com/awwwards/feed.rss", 8),
+    ("I Love Typography (Type Craft & Foundries)", "TYPOGRAPHY", "https://ilovetypography.com/feed/", 6),
     ("Sidebar.io (Curated Daily UI/UX)", "WEBSITE", "https://sidebar.io/feed.xml", 6),
     ("Abduzeedo (Visual & Motion Design)", "APP", "https://abduzeedo.com/rss.xml", 6),
     ("Smashing Magazine (UX & Design Systems)", "WEBSITE", "https://www.smashingmagazine.com/feed/", 4),
@@ -75,6 +76,8 @@ def is_genuine_uiux(title: str, description: str, topics: Optional[List[str]] = 
 
 def _classify_category(text: str, default_cat: str = "WEBSITE") -> str:
     blob = (text or "").lower()
+    if any(k in blob for k in ("typography", "typeface", "variable font", "variable-font", "font pairing", "kinetic text", "kinetic type", "splittext", "splittype", "serif", "grotesk", "lettering")):
+        return "TYPOGRAPHY"
     if any(k in blob for k in ("godot", "unity", "game ui", "hud", "shader", "bevy", "unreal", "pixel art", "rpg")):
         return "GAME"
     if any(k in blob for k in ("swiftui", "flutter", "react native", "expo", "jetpack compose", "ios", "android", "mobile")):
@@ -99,6 +102,8 @@ def fetch_github_uiux_repos(
         ("GAME", "topic:shaders stars:>=200"),
         ("APP", "topic:swiftui stars:>=250"),
         ("MATERIAL", "topic:threejs stars:>=300"),
+        ("TYPOGRAPHY", "topic:typography stars:>=150"),
+        ("TYPOGRAPHY", "topic:variable-fonts stars:>=50"),
     ]
     get_fn = fetcher or (lambda u, t: _http_get(u, token=t, accept="application/vnd.github+json"))
     seen = set()
@@ -209,6 +214,7 @@ def fetch_show_hn_creative_ui(
         "https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&query=ui&hitsPerPage=15",
         "https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&query=webgl&hitsPerPage=10",
         "https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&query=animation&hitsPerPage=10",
+        "https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&query=typography&hitsPerPage=10",
     ]
     get_fn = fetcher or (lambda u: _http_get(u, accept="application/json"))
     items: List[Dict] = []

@@ -8,6 +8,7 @@ from engine.curator import curate_and_reverse_engineer, format_uiux_brief, load_
 from engine.free_assets import search_free_icons
 from engine.re_inspector import is_safe_public_url, reverse_engineer_ui_surface
 from engine.theme_compiler import compile_full_design_pack, wcag_contrast_ratio
+from engine.typography_lab import get_typography_recommendations
 from mcp_server import process_jsonrpc
 
 
@@ -103,7 +104,7 @@ class TestUIUXRadarBot(unittest.TestCase):
         init_r = process_jsonrpc({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
         self.assertEqual(init_r["result"]["serverInfo"]["name"], "uiux-radar-mcp")
         tools_r = process_jsonrpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-        self.assertEqual(len(tools_r["result"]["tools"]), 7)
+        self.assertEqual(len(tools_r["result"]["tools"]), 8)
         call_r = process_jsonrpc({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "check_wcag_contrast", "arguments": {"fg": "#ffffff", "bg": "#000000"}}})
         self.assertFalse(call_r["result"]["isError"])
 
@@ -131,6 +132,28 @@ class TestUIUXRadarBot(unittest.TestCase):
         self.assertEqual(hn_health["status"], "ok")
         self.assertEqual(len(hn_items), 1)
         self.assertEqual(hn_items[0]["category"], "MATERIAL")
+
+    def test_typography_lab_and_kinetic_text_signals(self):
+        typo = get_typography_recommendations(target="WEBSITE")
+        self.assertGreaterEqual(typo["count"], 3)
+        self.assertTrue(any(s["display_font"] == "Clash Display" for s in typo["systems"]))
+        self.assertGreaterEqual(len(typo["kinetic_text_patterns"]), 5)
+
+        typo_sites = query_atlas(cluster="TYPOGRAPHY_FOUNDRIES")
+        self.assertTrue(any("fontshare.com" in s["url"] for s in typo_sites))
+
+        re_info = reverse_engineer_ui_surface(
+            {"title": "test", "url": "https://example.org", "demo_url": "https://example.org"},
+            fetcher=lambda _: (
+                200,
+                '<link href="https://api.fontshare.com/v2/css?f[]=clash-display@700">'
+                '<style>h1{font-size:clamp(3rem,6vw,5rem);letter-spacing:-0.03em;-webkit-text-stroke:1px #fff;background-clip:text;font-variant-numeric:tabular-nums;}</style>',
+            ),
+        )
+        self.assertIn("fontshare-foundry", re_info["typography_signals"])
+        self.assertIn("fluid-clamp-scale", re_info["typography_signals"])
+        self.assertIn("hollow-text-stroke", re_info["typography_signals"])
+        self.assertIn("tabular-numerals", re_info["typography_signals"])
 
 
 if __name__ == "__main__":

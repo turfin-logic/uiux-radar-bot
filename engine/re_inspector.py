@@ -120,6 +120,7 @@ def reverse_engineer_ui_surface(
         "colors": [],
         "css_tokens": [],
         "fonts": [],
+        "typography_signals": [],
         "detected_stack": [],
         "motion_signals": [],
         "motion_richness": "STATIC_MINIMAL",
@@ -201,6 +202,26 @@ def reverse_engineer_ui_surface(
             break
     re_report["fonts"] = fonts[:5]
 
+    # 3b. Detect Typography Craft & Kinetic Text-FX Signals
+    typo_signals: List[str] = []
+    if "api.fontshare.com" in low:
+        typo_signals.append("fontshare-foundry")
+    if "font-variation-settings" in low or "opsz" in low or "wght@" in low:
+        typo_signals.append("variable-font-axes")
+    if "clamp(" in low and "font-size" in low:
+        typo_signals.append("fluid-clamp-scale")
+    if "tabular-nums" in low:
+        typo_signals.append("tabular-numerals")
+    if "background-clip: text" in low or "-webkit-background-clip: text" in low:
+        typo_signals.append("gradient-clip-text")
+    if "text-stroke" in low:
+        typo_signals.append("hollow-text-stroke")
+    if "letter-spacing: -0.0" in low or "letter-spacing:-0.0" in low:
+        typo_signals.append("tight-display-tracking")
+    if any(k in low for k in ("splittext", "splittype", "line-mask", "split-char", "char-reveal")):
+        typo_signals.append("kinetic-split-text")
+    re_report["typography_signals"] = typo_signals
+
     # 4. Detect UI / Motion / 3D stack
     re_report["detected_stack"] = [
         label for label, sigs in _STACK_SIGNATURES.items() if any(sig in low for sig in sigs)
@@ -269,6 +290,7 @@ def generate_design_md(name: str, re_info: Dict) -> str:
     """Generates an AI-ready DESIGN.md you can pass straight to Antigravity/Claude/Cursor."""
     colors = ", ".join(f"`{c}`" for c in (re_info.get("colors") or [])) or "_none extracted_"
     fonts = ", ".join(f"`{f}`" for f in (re_info.get("fonts") or [])) or "_system-ui_"
+    typo_sigs = ", ".join(re_info.get("typography_signals") or []) or "_standard_"
     stack = ", ".join(re_info.get("detected_stack") or []) or "_custom_"
     motion = ", ".join(re_info.get("motion_signals") or []) or "_none detected_"
     richness = re_info.get("motion_richness") or "STATIC_MINIMAL"
@@ -290,6 +312,7 @@ def generate_design_md(name: str, re_info: Dict) -> str:
             "",
             "## 3. Typography Stack",
             fonts,
+            f"- **Typography & Kinetic Text Signals:** `{typo_sigs}`",
             "",
             "## 4. UI & Motion Stack",
             stack,
