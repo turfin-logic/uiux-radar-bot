@@ -1,0 +1,381 @@
+{
+  "updated_at": "2026-12-19 21:00 UTC",
+  "count": 22,
+  "sites": [
+    {
+      "id": "atlas:particles.casberry.in",
+      "name": "particles.casberry.in",
+      "url": "https://particles.casberry.in/",
+      "category": "MATERIAL",
+      "cluster": "CUSTOM_LEARNED",
+      "tags": [
+        "three.js",
+        "webgl",
+        "canvas"
+      ],
+      "why_elite": "3D WebGL AI Particle Swarm & Generative Art platform",
+      "motion_richness": "CINEMATIC_3D_MOTION",
+      "detected_stack": [
+        "Three.js / R3F",
+        "WebGL / GLSL Shaders",
+        "Canvas / Particle Engine"
+      ],
+      "colors": [
+        "#ffffff",
+        "#aaaaaa",
+        "#000000",
+        "#333333",
+        "#00ff88",
+        "#222222"
+      ],
+      "fonts": [
+        "Plus Jakarta Sans",
+        "Segoe UI",
+        "Inter",
+        "JetBrains Mono"
+      ],
+      "learned_at": "2026-12-19 21:00 UTC"
+    },
+    {
+      "id": "atlas:21st.dev",
+      "name": "21st.dev",
+      "url": "https://21st.dev/",
+      "category": "WEBSITE",
+      "cluster": "CUSTOM_LEARNED",
+      "tags": [
+        "tailwind",
+        "radix",
+        "21st.dev",
+        "webgl",
+        "canvas",
+        "next.js"
+      ],
+      "why_elite": "Production React+Tailwind animated component registry",
+      "motion_richness": "CINEMATIC_3D_MOTION",
+      "detected_stack": [
+        "Tailwind CSS",
+        "Radix / shadcn",
+        "21st.dev / Animated Registries",
+        "WebGL / GLSL Shaders",
+        "Canvas / Particle Engine",
+        "Next.js / React"
+      ],
+      "colors": [
+        "#ffffff",
+        "#0033ff",
+        "#0045ff",
+        "#ff00ff",
+        "#0a0a0a",
+        "#f4f4f1"
+      ],
+      "fonts": [
+        "averiaSerif",
+        "averiaSerif Fallback",
+        "inherit!important"
+      ],
+      "learned_at": "2026-12-19 21:00 UTC"
+    },
+    {
+      "id": "atlas:reactbits.dev",
+      "name": "React Bits",
+      "url": "https://reactbits.dev/",
+      "category": "MATERIAL",
+      "cluster": "ANIMATED_COMPONENTS",
+      "tags": [
+        "react",
+        "text-animations",
+        "webgl-backgrounds",
+        "gsap",
+        "motion"
+      ],
+      "why_elite": "Open-source animated React components: split-text reveals, aurora/particle WebGL backgrounds, magnetic buttons, and interactive cards."
+    },
+    {
+      "id": "atlas:magicui.design",
+      "name": "Magic UI",
+      "url": "https://magicui.design/",
+      "category": "WEBSITE",
+      "cluster": "ANIMATED_COMPONENTS",
+      "tags": [
+        "react",
+        "tailwind",
+        "framer-motion",
+        "bento",
+        "marquee",
+        "particles"
+      ],
+      "why_elite": "150+ animated landing-page components (marquees, bento grids, border beams, orbiting circles, animated lists)."
+    },
+    {
+      "id": "atlas:ui.aceternity.com",
+      "name": "Aceternity UI",
+      "url": "https://ui.aceternity.com/",
+      "category": "WEBSITE",
+      "cluster": "ANIMATED_COMPONENTS",
+      "tags": [
+        "react",
+        "framer-motion",
+        "3d-cards",
+        "spotlight",
+        "beams"
+      ],
+      "why_elite": "High-impact motion UI primitives: 3D tilt cards, hero parallax, lamp/spotlight effects, and tracing beams."
+    },
+    {
+      "id": "atlas:uiverse.io",
+      "name": "Uiverse.io",
+      "url": "https://uiverse.io/",
+      "category": "MATERIAL",
+      "cluster": "ANIMATED_COMPONENTS",
+      "tags": [
+        "css",
+        "tailwind",
+        "buttons",
+        "loaders",
+        "toggles",
+        "cards",
+        "mit"
+      ],
+      "why_elite": "Community-built open-source CSS & Tailwind micro-interactions (buttons, toggles, loaders, cards) ready to inspect and adapt."
+    },
+    {
+      "id": "atlas:motion-primitives.com",
+      "name": "Motion Primitives",
+      "url": "https://motion-primitives.com/",
+      "category": "MATERIAL",
+      "cluster": "ANIMATED_COMPONENTS",
+      "tags": [
+        "motion",
+        "react",
+        "micro-interactions",
+        "spring",
+        "open-source"
+      ],
+      "why_elite": "Open-source spring-physics UI kit for fluid dialogs, text morphs, magnetic hovers, and dock menus."
+    },
+    {
+      "id": "atlas:codepen.io",
+      "name": "CodePen Trending & Spark",
+      "url": "https://codepen.io/trending",
+      "category": "MATERIAL",
+      "cluster": "WEBGL_3D_GENERATIVE",
+      "tags": [
+        "css",
+        "gsap",
+        "webgl",
+        "threejs",
+        "svg",
+        "live-demos"
+      ],
+      "why_elite": "Live inspectable HTML/CSS/JS/GSAP/Shader experiments from top creative developers."
+    },
+    {
+      "id": "atlas:threejs.org/examples",
+      "name": "Three.js Official Examples",
+      "url": "https://threejs.org/examples/",
+      "category": "MATERIAL",
+      "cluster": "WEBGL_3D_GENERATIVE",
+      "tags": [
+        "threejs",
+        "webgl",
+        "shaders",
+        "particles",
+        "postprocessing"
+      ],
+      "why_elite": "Canonical library of WebGL/WebGPU shaders, instanced particles, physics, and 3D camera choreography."
+    },
+    {
+      "id": "atlas:rive.app/community",
+      "name": "Rive Interactive Motion Community",
+      "url": "https://rive.app/community/",
+      "category": "APP",
+      "cluster": "WEBGL_3D_GENERATIVE",
+      "tags": [
+        "rive",
+        "state-machine",
+        "interactive-animation",
+        "flutter",
+        "react",
+        "game-ui"
+      ],
+      "why_elite": "State-machine driven interactive vector animations usable across Web, Flutter, React Native, and Games."
+    },
+    {
+      "id": "atlas:spline.design/community",
+      "name": "Spline 3D Community",
+      "url": "https://spline.design/community",
+      "category": "WEBSITE",
+      "cluster": "WEBGL_3D_GENERATIVE",
+      "tags": [
+        "3d",
+        "webgl",
+        "interactive",
+        "hero-scenes"
+      ],
+      "why_elite": "Interactive browser-ready 3D scenes, glass materials, and cursor-reactive hero objects."
+    },
+    {
+      "id": "atlas:awwwards.com",
+      "name": "Awwwards Sites of the Day",
+      "url": "https://www.awwwards.com/websites/sites_of_the_day/",
+      "category": "WEBSITE",
+      "cluster": "WEBSITE_SHOWCASES",
+      "tags": [
+        "awwwards",
+        "gsap",
+        "lenis",
+        "webgl",
+        "editorial",
+        "motion"
+      ],
+      "why_elite": "Global gold-standard benchmark for animated, scroll-choreographed, and art-directed websites."
+    },
+    {
+      "id": "atlas:godly.website",
+      "name": "Godly Website Gallery",
+      "url": "https://godly.website/",
+      "category": "WEBSITE",
+      "cluster": "WEBSITE_SHOWCASES",
+      "tags": [
+        "animated-websites",
+        "saas",
+        "editorial",
+        "motion",
+        "typography"
+      ],
+      "why_elite": "Curated gallery of the most fluid, motion-rich modern websites with live video previews and stack tags."
+    },
+    {
+      "id": "atlas:land-book.com",
+      "name": "Land-book",
+      "url": "https://land-book.com/",
+      "category": "WEBSITE",
+      "cluster": "WEBSITE_SHOWCASES",
+      "tags": [
+        "landing-pages",
+        "saas",
+        "agency",
+        "portfolio"
+      ],
+      "why_elite": "Clean real-world landing page layouts for SaaS, agencies, and service businesses."
+    },
+    {
+      "id": "atlas:lapa.ninja",
+      "name": "Lapa Ninja",
+      "url": "https://www.lapa.ninja/",
+      "category": "WEBSITE",
+      "cluster": "WEBSITE_SHOWCASES",
+      "tags": [
+        "landing-pages",
+        "conversion",
+        "typography"
+      ],
+      "why_elite": "Thousands of categorized real landing pages with full-page visual hierarchy references."
+    },
+    {
+      "id": "atlas:pinterest.com/uiux",
+      "name": "Pinterest UI/UX & Motion Boards",
+      "url": "https://www.pinterest.com/awwwards/",
+      "category": "APP",
+      "cluster": "APP_FLOWS_MOODBOARDS",
+      "tags": [
+        "pinterest",
+        "moodboards",
+        "ui-ux",
+        "mobile-ui",
+        "web-ui",
+        "branding"
+      ],
+      "why_elite": "Visual discovery engine for real UI/UX layouts, color palettes, typography pairings, mobile screens, and game HUD moodboards."
+    },
+    {
+      "id": "atlas:mobbin.com",
+      "name": "Mobbin Real App Flows",
+      "url": "https://mobbin.com/",
+      "category": "APP",
+      "cluster": "APP_FLOWS_MOODBOARDS",
+      "tags": [
+        "ios",
+        "android",
+        "web-apps",
+        "onboarding",
+        "flows",
+        "production-ui"
+      ],
+      "why_elite": "Hundreds of thousands of real production iOS, Android, and Web app screenshots & user flows."
+    },
+    {
+      "id": "atlas:dribbble.com",
+      "name": "Dribbble Popular UI/UX & Motion",
+      "url": "https://dribbble.com/shots/popular/web-design",
+      "category": "APP",
+      "cluster": "APP_FLOWS_MOODBOARDS",
+      "tags": [
+        "dribbble",
+        "ui-design",
+        "micro-interactions",
+        "dashboards",
+        "mobile"
+      ],
+      "why_elite": "Daily visual design explorations, dashboard concepts, icon systems, and motion prototypes."
+    },
+    {
+      "id": "atlas:behance.net",
+      "name": "Behance UI/UX Case Studies",
+      "url": "https://www.behance.net/galleries/ui-ux",
+      "category": "APP",
+      "cluster": "APP_FLOWS_MOODBOARDS",
+      "tags": [
+        "behance",
+        "case-studies",
+        "design-systems",
+        "branding",
+        "ux-research"
+      ],
+      "why_elite": "End-to-end UI/UX case studies showing wireframes, design tokens, component libraries, and final polish."
+    },
+    {
+      "id": "atlas:refero.design",
+      "name": "Refero Design",
+      "url": "https://refero.design/",
+      "category": "WEBSITE",
+      "cluster": "APP_FLOWS_MOODBOARDS",
+      "tags": [
+        "web-apps",
+        "saas-ui",
+        "screens",
+        "ux-patterns"
+      ],
+      "why_elite": "Real production SaaS & web application screens searchable by UX pattern (pricing, onboarding, tables, settings)."
+    },
+    {
+      "id": "atlas:gameuidatabase.com",
+      "name": "Game UI Database",
+      "url": "https://www.gameuidatabase.com/",
+      "category": "GAME",
+      "cluster": "GAME_UI_HUD",
+      "tags": [
+        "game-ui",
+        "hud",
+        "menus",
+        "inventory",
+        "aaa-games"
+      ],
+      "why_elite": "50,000+ real AAA & indie game UI screenshots searchable by screen type (HUD, inventory, skill tree, shop, pause menu)."
+    },
+    {
+      "id": "atlas:interfaceingame.com",
+      "name": "Interface In Game",
+      "url": "https://interfaceingame.com/",
+      "category": "GAME",
+      "cluster": "GAME_UI_HUD",
+      "tags": [
+        "game-ui",
+        "hud",
+        "menus",
+        "diegetic-ui"
+      ],
+      "why_elite": "Curated collection of video game interfaces, diegetic HUDs, and tactile menu animations."
+    }
+  ]
+}

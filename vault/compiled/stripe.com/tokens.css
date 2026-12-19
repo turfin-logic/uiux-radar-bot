@@ -1,0 +1,25 @@
+/* Reverse-Engineered Design Tokens from: stripe.com */
+/* Source: https://stripe.com | License: STUDY_PATTERNS_ONLY (STUDY_PATTERNS_ONLY) */
+:root {
+  --palette-1: #000000;
+  --palette-2: #ffffff;
+  --palette-3: #181818;
+  --palette-4: #ffd601;
+  --palette-5: #ee30fb;
+  --palette-6: #635bff;
+  --palette-7: #010202;
+  --palette-8: #d563fb;
+  --hds-button-border-width: 1px;
+  --navigation-border-radius: var(--hds-space-core-radius-md);
+  --hds-card-accent-direction: 90deg;
+  --hds-card-accent-slice-offset: calc( var(--hds-card-accent-slice-index);
+  --hds-card-accent-slice-size: calc( var(--hds-card-accent-slice-count);
+  --hds-card-accent-slice-position: var(--hds-card-accent-slice-offset) 0;
+  --hds-card-accent-thickness: var(--hds-space-core-150);
+  --hds-card-accent-background: linear-gradient( var(--hds-card-accent-d;
+  --hds-card-accent-shutter-band: calc(100% / 13);
+  --hds-color-button-secondary-bg: var(--hds-color-action-bg-transparent);
+  --hds-color-button-secondary-border: var(--hds-color-action-border-quiet);
+  --hds-color-button-secondary-text: var(--hds-color-action-text-solid);
+  --font-primary: 'sohne-var', system-ui, sans-serif;
+}

@@ -26,7 +26,8 @@ from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from collectors.uiux_hunters import fetch_design_rss_feeds, fetch_github_uiux_repos
+from collectors.uiux_atlas import fetch_atlas_showcase_candidates, learn_reference_site, query_atlas
+from collectors.uiux_hunters import fetch_design_rss_feeds, fetch_github_uiux_repos, fetch_show_hn_creative_ui
 from engine.curator import curate_and_reverse_engineer, format_uiux_brief, load_seen_ids, save_seen_ids
 from engine.free_assets import search_free_icons
 from engine.gallery import generate_visual_gallery
@@ -90,18 +91,25 @@ def run_icons(query: str, pack: str = "all", limit: int = 10) -> dict:
     return res
 
 
-def run_hunt(per_category: int = 2, max_total: int = 8, dry_run: bool = False) -> list:
+def run_hunt(per_category: int = 2, max_total: int = 12, dry_run: bool = False) -> list:
     gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
-    print("[*] Hunting strictly verified UI/UX repos (Games, Apps, Websites, Material)...")
+    print("[*] Hunting strictly verified UI/UX repos (Games, Apps, Websites, Motion/WebGL)...")
     gh_items, gh_health = fetch_github_uiux_repos(token=gh_token, days_back=45, limit=18)
     print(f"    Collected {len(gh_items)} genuine GitHub UI/UX candidates.")
 
-    print("[*] Hunting Codrops, Smashing Magazine & CSS-Tricks...")
+    print("[*] Hunting CodePen Spark, Pinterest UI/UX Boards, Codrops, Sidebar, Abduzeedo...")
     rss_items, rss_health = fetch_design_rss_feeds()
-    print(f"    Collected {len(rss_items)} design/motion articles.")
+    print(f"    Collected {len(rss_items)} live showcase & design feed items.")
 
-    all_items = gh_items + rss_items
-    source_health = [gh_health] + rss_health
+    print("[*] Hunting Show HN Creative UI, WebGL & Particle launches...")
+    hn_items, hn_health = fetch_show_hn_creative_ui(limit=10)
+    print(f"    Collected {len(hn_items)} indie Show HN creative UI items.")
+
+    atlas_items = fetch_atlas_showcase_candidates(limit=6)
+    atlas_health = {"source": "Real-World UI/UX Atlas (21st.dev, Casberry, Awwwards, Pinterest, Mobbin)", "status": "ok", "count": len(atlas_items)}
+
+    all_items = atlas_items + hn_items + gh_items + rss_items
+    source_health = [atlas_health, hn_health, gh_health] + rss_health
     seen_ids = load_seen_ids(SEEN_PATH)
 
     print("[*] Verifying live demos & reverse-engineering real CSS design tokens...")
@@ -137,13 +145,17 @@ def main() -> None:
         except Exception:
             pass
 
-    parser = argparse.ArgumentParser(description="UI/UX Radar Bot v3 CLI")
+    parser = argparse.ArgumentParser(description="UI/UX Radar Bot v4 CLI")
     parser.add_argument("--hunt", action="store_true", help="Run daily UI/UX discovery & visual gallery build")
     parser.add_argument("--compile", type=str, help="Reverse-engineer a live URL into 5 framework themes (Web/Flutter/RN/Godot4/DESIGN.md)")
     parser.add_argument("--dissect", type=str, help="Reverse-engineer a live URL into tokens.css + DESIGN.md")
     parser.add_argument("--icons", type=str, help="Search 200,000+ free MIT/CC0 SVG icons (Iconify API)")
     parser.add_argument("--pack", type=str, default="all", choices=["all", "ui", "game"], help="Icon pack filter for --icons")
-    parser.add_argument("--max", type=int, default=8, help="Max curated items for --hunt (default 8)")
+    parser.add_argument("--atlas", action="store_true", help="Browse the curated real-world UI/UX, Animated Component & WebGL Atlas")
+    parser.add_argument("--category", type=str, default="ALL", help="Category filter for --atlas (ALL/WEBSITE/APP/GAME/MATERIAL)")
+    parser.add_argument("--learn-site", type=str, help="Teach the bot a new real-world UI/UX or animated showcase URL (dissects & saves to Atlas)")
+    parser.add_argument("--notes", type=str, default="", help="Optional notes when using --learn-site")
+    parser.add_argument("--max", type=int, default=12, help="Max curated items for --hunt (default 12)")
     parser.add_argument("--dry-run", action="store_true", help="Do not update seen_uiux.json")
     args = parser.parse_args()
 
@@ -153,8 +165,19 @@ def main() -> None:
         run_dissect(args.dissect)
     elif args.icons:
         run_icons(args.icons, pack=args.pack)
+    elif args.learn_site:
+        res = learn_reference_site(args.learn_site, category=args.category if args.category != "ALL" else "WEBSITE", notes=args.notes)
+        e = res["entry"]
+        print(f"[+] Learned & dissected: {e['name']} ({e['url']})")
+        print(f"    Motion Tier: {e['motion_richness']} | Stack: {', '.join(e['detected_stack']) or 'custom'}")
+        print(f"    Saved to: {res['saved_to']}")
+    elif args.atlas:
+        sites = query_atlas(category=args.category)
+        print(f"[+] UI/UX Real-World Atlas ({len(sites)} verified platforms):")
+        for s in sites:
+            print(f"    - [{s['cluster']}] {s['name']} -> {s['url']}")
     elif args.hunt:
-        run_hunt(max_total=args.max, dry_run=args.dry_run)
+        run_hunt(per_category=3, max_total=args.max, dry_run=args.dry_run)
     else:
         parser.print_help()
 

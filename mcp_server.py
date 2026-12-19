@@ -22,6 +22,7 @@ from urllib.parse import urlparse
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE_DIR)
 
+from collectors.uiux_atlas import learn_reference_site, query_atlas
 from engine.free_assets import search_free_icons
 from engine.re_inspector import reverse_engineer_ui_surface
 from engine.theme_compiler import compile_full_design_pack, wcag_contrast_ratio
@@ -86,6 +87,32 @@ TOOLS = [
             },
         },
     },
+    {
+        "name": "browse_uiux_atlas",
+        "description": "Browse the curated real-world UI/UX, Animated Component & WebGL/3D Atlas (21st.dev, Casberry Particles, React Bits, Magic UI, Aceternity, Uiverse, Awwwards, Godly, Pinterest, Mobbin, Dribbble, Behance, Game UI Database).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "category": {"type": "string", "enum": ["ALL", "GAME", "APP", "WEBSITE", "MATERIAL"]},
+                "cluster": {"type": "string", "enum": ["ALL", "ANIMATED_COMPONENTS", "WEBGL_3D_GENERATIVE", "WEBSITE_SHOWCASES", "APP_FLOWS_MOODBOARDS", "GAME_UI_HUD", "CUSTOM_LEARNED"]},
+                "search": {"type": "string", "description": "Optional keyword (e.g. 'particles', 'pinterest', 'gsap', '21st', 'hud')"},
+            },
+        },
+    },
+    {
+        "name": "learn_reference_site",
+        "description": "Teach the UI/UX Radar bot a new real-world UI/UX, animated component, or WebGL/3D showcase URL. Live-dissects its motion stack, tokens, and saves it permanently to vault/uiux_atlas.json.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "url": {"type": "string", "description": "Public https:// URL to learn and dissect"},
+                "name": {"type": "string", "description": "Optional display name"},
+                "category": {"type": "string", "enum": ["WEBSITE", "APP", "GAME", "MATERIAL"]},
+                "notes": {"type": "string", "description": "Why this site is a strong UI/UX or animation reference"},
+            },
+            "required": ["url"],
+        },
+    },
 ]
 
 
@@ -126,6 +153,22 @@ def handle_tool_call(name: str, args: dict) -> dict:
             items = [it for it in items if str(it.get("category") or "").upper() == cat]
         return {"category": cat, "count": len(items), "items": items}
 
+    if name == "browse_uiux_atlas":
+        sites = query_atlas(
+            category=str(args.get("category") or "ALL"),
+            cluster=str(args.get("cluster") or "ALL"),
+            search=str(args.get("search") or ""),
+        )
+        return {"count": len(sites), "sites": sites}
+
+    if name == "learn_reference_site":
+        return learn_reference_site(
+            url=str(args.get("url") or ""),
+            name=str(args.get("name") or ""),
+            category=str(args.get("category") or "WEBSITE"),
+            notes=str(args.get("notes") or ""),
+        )
+
     raise ValueError(f"Unknown tool: {name}")
 
 
@@ -143,7 +186,7 @@ def process_jsonrpc(req: dict) -> dict | None:
             "result": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "uiux-radar-mcp", "version": "3.0.0"},
+                "serverInfo": {"name": "uiux-radar-mcp", "version": "4.0.0"},
             },
         }
     if method == "tools/list":

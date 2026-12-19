@@ -2,6 +2,8 @@ import os
 import tempfile
 import unittest
 
+from collectors.uiux_atlas import learn_reference_site, query_atlas
+from collectors.uiux_hunters import fetch_show_hn_creative_ui
 from engine.curator import curate_and_reverse_engineer, format_uiux_brief, load_seen_ids, save_seen_ids
 from engine.free_assets import search_free_icons
 from engine.re_inspector import is_safe_public_url, reverse_engineer_ui_surface
@@ -101,9 +103,34 @@ class TestUIUXRadarBot(unittest.TestCase):
         init_r = process_jsonrpc({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
         self.assertEqual(init_r["result"]["serverInfo"]["name"], "uiux-radar-mcp")
         tools_r = process_jsonrpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-        self.assertEqual(len(tools_r["result"]["tools"]), 5)
+        self.assertEqual(len(tools_r["result"]["tools"]), 7)
         call_r = process_jsonrpc({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "check_wcag_contrast", "arguments": {"fg": "#ffffff", "bg": "#000000"}}})
         self.assertFalse(call_r["result"]["isError"])
+
+    def test_real_world_atlas_motion_detection_and_show_hn(self):
+        all_sites = query_atlas()
+        urls = {s["url"] for s in all_sites}
+        self.assertIn("https://21st.dev/", urls)
+        self.assertIn("https://particles.casberry.in/", urls)
+        self.assertIn("https://www.pinterest.com/awwwards/", urls)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            atlas_file = os.path.join(tmp, "atlas.json")
+            learned = learn_reference_site(
+                "https://particles.casberry.in/",
+                name="Casberry Particles",
+                category="MATERIAL",
+                path=atlas_file,
+                fetcher=lambda _: (200, '<html><canvas id="swarm"></canvas><script src="three.min.js"></script><style>@keyframes glow{}</style></html>'),
+            )
+            self.assertEqual(learned["entry"]["motion_richness"], "CINEMATIC_3D_MOTION")
+            self.assertIn("Three.js / R3F", learned["entry"]["detected_stack"])
+
+        fake_hn = '{"hits": [{"objectID": "999", "title": "Show HN: Interactive WebGL Particle UI Studio", "url": "https://particles.casberry.in/", "points": 142}]}'
+        hn_items, hn_health = fetch_show_hn_creative_ui(limit=5, fetcher=lambda _: fake_hn)
+        self.assertEqual(hn_health["status"], "ok")
+        self.assertEqual(len(hn_items), 1)
+        self.assertEqual(hn_items[0]["category"], "MATERIAL")
 
 
 if __name__ == "__main__":

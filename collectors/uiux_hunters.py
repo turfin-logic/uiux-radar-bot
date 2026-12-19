@@ -18,12 +18,16 @@ from typing import Callable, Dict, List, Optional, Tuple
 from engine.re_inspector import is_safe_public_url, scrub_text
 
 
-USER_AGENT = "UIUXRadarBot/2.0 (+https://github.com/turfin-logic/uiux-radar-bot)"
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) UIUXRadarBot/4.0"
 
 DESIGN_RSS_FEEDS = [
     ("Codrops (Web Motion & Creative UI)", "WEBSITE", "https://tympanus.net/codrops/feed/", 8),
-    ("Smashing Magazine (UX & Design Systems)", "WEBSITE", "https://www.smashingmagazine.com/feed/", 6),
-    ("CSS-Tricks (CSS & Micro-Interactions)", "MATERIAL", "https://css-tricks.com/feed/", 6),
+    ("CodePen Spark (Live Interactive Demos)", "MATERIAL", "https://codepen.io/spark/feed", 8),
+    ("Pinterest Awwwards (Real UI/UX Boards)", "WEBSITE", "https://www.pinterest.com/awwwards/feed.rss", 8),
+    ("Sidebar.io (Curated Daily UI/UX)", "WEBSITE", "https://sidebar.io/feed.xml", 6),
+    ("Abduzeedo (Visual & Motion Design)", "APP", "https://abduzeedo.com/rss.xml", 6),
+    ("Smashing Magazine (UX & Design Systems)", "WEBSITE", "https://www.smashingmagazine.com/feed/", 4),
+    ("CSS-Tricks (CSS & Micro-Interactions)", "MATERIAL", "https://css-tricks.com/feed/", 4),
 ]
 
 # Hard noise blocklist so backend/interview/LLM-wrapper repos never pollute UI/UX drops
@@ -46,6 +50,8 @@ _UI_PROOF_WORDS = (
     "theme", "icon", "icons", "font", "typography", "swiftui", "flutter",
     "react native", "expo", "godot", "unity", "threejs", "webgl", "canvas",
     "svg", "lottie", "layout", "figma", "palette", "token", "micro-interaction",
+    "gsap", "lenis", "framer-motion", "particle", "particles", "3d", "rive",
+    "spline", "interactive", "generative", "glassmorphism", "bento", "portfolio",
 )
 
 
@@ -87,17 +93,19 @@ def fetch_github_uiux_repos(
     """Discovers strictly verified UI/UX component libraries, game HUDs/shaders, and mobile UI kits."""
     since = (datetime.now(timezone.utc) - timedelta(days=days_back)).strftime("%Y-%m-%d")
     queries = [
-        ("WEBSITE", f"(topic:ui-components OR topic:design-system OR topic:shadcn OR topic:tailwindcss) created:>={since} stars:>=20"),
-        ("GAME", f"(topic:godot-ui OR topic:game-ui OR topic:shaders OR \"game hud\") created:>={since} stars:>=10"),
-        ("APP", f"(topic:swiftui OR topic:flutter-ui OR topic:react-native-ui OR topic:jetpack-compose) created:>={since} stars:>=15"),
-        ("MATERIAL", f"(topic:icons OR topic:animation OR topic:threejs OR topic:webgl OR topic:micro-interactions) created:>={since} stars:>=15"),
+        ("WEBSITE", "topic:shadcn stars:>=200"),
+        ("WEBSITE", "topic:framer-motion stars:>=200"),
+        ("GAME", "topic:game-ui stars:>=50"),
+        ("GAME", "topic:shaders stars:>=200"),
+        ("APP", "topic:swiftui stars:>=250"),
+        ("MATERIAL", "topic:threejs stars:>=300"),
     ]
     get_fn = fetcher or (lambda u, t: _http_get(u, token=t, accept="application/vnd.github+json"))
     seen = set()
     items: List[Dict] = []
 
     for default_cat, q in queries:
-        encoded = urllib.parse.urlencode({"q": q, "sort": "stars", "order": "desc", "per_page": 8})
+        encoded = urllib.parse.urlencode({"q": q, "sort": "updated", "order": "desc", "per_page": 8})
         url = f"https://api.github.com/search/repositories?{encoded}"
         try:
             data = json.loads(get_fn(url, token))
@@ -187,3 +195,56 @@ def fetch_design_rss_feeds(
         health.append({"source": name, "status": "ok" if items else "no_results", "count": len(items)})
 
     return all_items, health
+
+
+def fetch_show_hn_creative_ui(
+    limit: int = 10,
+    fetcher: Optional[Callable[[str], str]] = None,
+) -> Tuple[List[Dict], Dict]:
+    """
+    Catches viral indie UI/UX tools, animated component registries, WebGL/3D particle
+    simulators, and interactive creative demos from Hacker News Show HN (Algolia API, $0).
+    """
+    urls = [
+        "https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&query=ui&hitsPerPage=15",
+        "https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&query=webgl&hitsPerPage=10",
+        "https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&query=animation&hitsPerPage=10",
+    ]
+    get_fn = fetcher or (lambda u: _http_get(u, accept="application/json"))
+    items: List[Dict] = []
+    seen = set()
+    hits = []
+    for u in urls:
+        try:
+            payload = json.loads(get_fn(u))
+            hits.extend(payload.get("hits") or [])
+        except Exception:
+            continue
+
+    for hit in hits:
+        title = scrub_text(hit.get("title") or "", 160)
+        story_url = str(hit.get("url") or "").strip()
+        if not title or not story_url or story_url in seen or not is_safe_public_url(story_url):
+            continue
+        if not is_genuine_uiux(title, "", []):
+            continue
+        seen.add(story_url)
+        points = int(hit.get("points") or 0)
+        cat = _classify_category(title, default_cat="WEBSITE")
+        items.append(
+            {
+                "id": f"showhn:{hit.get('objectID') or story_url.lower()}",
+                "category": cat,
+                "source": "Show HN Creative UI & 3D",
+                "title": title.replace("Show HN: ", ""),
+                "description": f"Live indie Show HN launch ({points} pts) — inspect live interactive UI/motion directly.",
+                "url": story_url,
+                "demo_url": story_url,
+                "stars": points,
+                "license": "STUDY_PATTERNS_ONLY",
+            }
+        )
+        if len(items) >= limit:
+            break
+
+    return items, {"source": "Show HN Creative UI & 3D", "status": "ok" if items else "no_results", "count": len(items)}

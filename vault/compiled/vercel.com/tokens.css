@@ -1,0 +1,25 @@
+/* Reverse-Engineered Design Tokens from: vercel.com */
+/* Source: https://vercel.com | License: STUDY_PATTERNS_ONLY (STUDY_PATTERNS_ONLY) */
+:root {
+  --palette-1: #ffffff;
+  --palette-2: #000000;
+  --palette-3: #de2670;
+  --palette-4: #eaeaea;
+  --palette-5: #95bf47;
+  --palette-6: #f5f5f5;
+  --palette-7: #fafafa;
+  --palette-8: #ef4444;
+  --themed-border: _var(--ds-gray-400)] aria-disabled:![--t;
+  --themed-bg: _var(--ds-background-100)] shadow-[0_0_0;
+  --themed-hover-bg: _var(--ds-gray-alpha-200)] [--themed-fg:;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Mon;
+  --color-red-50: #fef2f2;
+  --color-yellow-500: #edb200;
+  --color-slate-300: #cad5e2;
+  --color-gray-50: #f9fafb;
+  --color-gray-200: var(--ds-gray-200);
+  --color-gray-300: var(--ds-gray-300);
+  --color-gray-500: var(--ds-gray-500);
+  --font-primary: 'Geist Mono', system-ui, sans-serif;
+}

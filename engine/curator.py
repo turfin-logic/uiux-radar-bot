@@ -87,6 +87,8 @@ def curate_and_reverse_engineer(
             score += 15
         if re_info.get("colors") or re_info.get("fonts") or re_info.get("detected_stack"):
             score += 10
+        if re_info.get("motion_richness") in ("CINEMATIC_3D_MOTION", "RICH_INTERACTIVE_MOTION"):
+            score += 8
         if int(it.get("stars") or 0) >= 50:
             score += 5
 
@@ -129,16 +131,19 @@ def format_uiux_brief(
         colors = ", ".join(f"`{c}`" for c in (re_info.get("colors") or [])[:6]) or "_none detected in static HTML_"
         fonts = ", ".join(f"`{f}`" for f in (re_info.get("fonts") or [])[:4]) or "_system / bundled_"
         stack = ", ".join(re_info.get("detected_stack") or []) or (it.get("language") or "Custom / Native")
+        motion_tier = re_info.get("motion_richness") or "STATIC_MINIMAL"
+        motion_sigs = ", ".join(re_info.get("motion_signals") or []) or "none"
         ux_checks = ", ".join(re_info.get("ux_checks") or []) or "manual audit needed"
         stars_txt = f" · `{it['stars']:,}⭐`" if it.get("stars") else ""
 
         lines.extend(
             [
                 f"## {idx}. [{it['title']}]({it['url']}) — {cat_label}",
-                f"- **Quality Score:** `{it['quality_score']}/99` | **Live Check:** {live_badge}{stars_txt}",
+                f"- **Quality Score:** `{it['quality_score']}/99` | **Motion Tier:** `{motion_tier}` | **Live Check:** {live_badge}{stars_txt}",
                 f"- **License Hygiene:** `{re_info.get('license_verdict', 'STUDY_PATTERNS_ONLY')}` | **Source:** `{it.get('source')}`",
                 f"- **Summary:** {it.get('description') or 'Inspect link for live visuals.'}",
                 f"- **🔬 Reverse-Engineered Stack:** {stack}",
+                f"- **🎬 Motion & 3D Signals:** `{motion_sigs}`",
                 f"- **🎨 Extracted Palette:** {colors}",
                 f"- **🔤 Detected Fonts:** {fonts}",
                 f"- **♿ UX & A11y Signals:** `{ux_checks}`",

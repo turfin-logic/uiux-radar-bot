@@ -28,14 +28,24 @@ _STYLESHEET_RE_ALT = re.compile(r'<link[^>]+href=["\']([^"\']+\.css[^"\']*)["\']
 
 _STACK_SIGNATURES = {
     "Tailwind CSS": ("tailwind", "--tw-", "bg-slate-", "bg-zinc-", "flex-col"),
-    "Radix / shadcn": ("data-radix-", "data-slot=", "radix-ui"),
-    "Framer Motion / Motion": ("framer-motion", "data-framer-", "motion.dev"),
-    "GSAP / ScrollTrigger": ("gsap", "scrolltrigger"),
-    "Three.js / WebGL": ("three.js", "three.min.js", "<canvas", "webgl"),
+    "Radix / shadcn": ("data-radix-", "data-slot=", "radix-ui", "shadcn"),
+    "21st.dev / Animated Registries": ("21st.dev", "aceternity", "magicui", "reactbits", "motion-primitives", "uiverse"),
+    "Framer Motion / Motion": ("framer-motion", "data-framer-", "motion.dev", "data-projection-id"),
+    "GSAP / ScrollTrigger": ("gsap", "scrolltrigger", "greensock"),
+    "Lenis Smooth Scroll": ("lenis", "data-lenis"),
+    "Three.js / R3F": ("three.js", "three.min.js", "three.module", "@react-three", "three/build"),
+    "WebGL / GLSL Shaders": ("webgl", "webgl2", "gl_fragcolor", "gl_position", "shadermaterial", "glsl"),
+    "Canvas / Particle Engine": ("<canvas", "tsparticles", "particles.js", "particle", "requestanimationframe"),
+    "Rive Interactive": ("rive-app", "@rive-app", ".riv"),
+    "Spline 3D": ("spline.design", "@splinetool", "spline-viewer"),
+    "PixiJS / Phaser": ("pixi.js", "pixijs", "phaser"),
     "Lottie": ("lottie", "dotlottie"),
     "Next.js / React": ("__next_data__", "_next/static", "react-dom"),
     "Vue / Nuxt": ("__nuxt__", "data-v-"),
+    "Svelte / Astro": ("astro-island", "__svelte"),
 }
+
+_KEYFRAMES_RE = re.compile(r"@keyframes\s+([a-zA-Z0-9_-]+)", re.IGNORECASE)
 
 _PERMISSIVE_LICENSES = {"MIT", "APACHE-2.0", "BSD-2-CLAUSE", "BSD-3-CLAUSE", "ISC", "CC0-1.0", "MPL-2.0", "UNLICENSE"}
 
@@ -111,6 +121,8 @@ def reverse_engineer_ui_surface(
         "css_tokens": [],
         "fonts": [],
         "detected_stack": [],
+        "motion_signals": [],
+        "motion_richness": "STATIC_MINIMAL",
         "ux_checks": [],
         "stylesheets_parsed": 0,
     }
@@ -194,6 +206,33 @@ def reverse_engineer_ui_surface(
         label for label, sigs in _STACK_SIGNATURES.items() if any(sig in low for sig in sigs)
     ]
 
+    # 4b. Detect animation / WebGL / micro-interaction depth
+    motion_signals: List[str] = []
+    keyframes = set(_KEYFRAMES_RE.findall(combined))
+    if keyframes:
+        motion_signals.append(f"css-keyframes:{len(keyframes)}")
+    if "cubic-bezier(" in low or "spring(" in low:
+        motion_signals.append("custom-easing")
+    if "backdrop-filter" in low:
+        motion_signals.append("glass-blur-depth")
+    if "perspective(" in low or "transform-style: preserve-3d" in low or "translate3d(" in low:
+        motion_signals.append("3d-transforms")
+    if "scroll-timeline" in low or "view-transition" in low or "scrolltrigger" in low or "lenis" in low:
+        motion_signals.append("scroll-choreography")
+    if "<canvas" in low or "webgl" in low or "three" in low or "particle" in low or "shader" in low:
+        motion_signals.append("canvas-webgl-interactive")
+    re_report["motion_signals"] = motion_signals
+
+    stack_set = set(re_report["detected_stack"])
+    if stack_set & {"Three.js / R3F", "WebGL / GLSL Shaders", "Spline 3D", "Rive Interactive", "PixiJS / Phaser"} or "canvas-webgl-interactive" in motion_signals:
+        re_report["motion_richness"] = "CINEMATIC_3D_MOTION"
+    elif stack_set & {"GSAP / ScrollTrigger", "Framer Motion / Motion", "Lenis Smooth Scroll", "21st.dev / Animated Registries"} or len(keyframes) >= 3 or "scroll-choreography" in motion_signals:
+        re_report["motion_richness"] = "RICH_INTERACTIVE_MOTION"
+    elif motion_signals:
+        re_report["motion_richness"] = "SUBTLE_MICRO_INTERACTIONS"
+    else:
+        re_report["motion_richness"] = "STATIC_MINIMAL"
+
     # 5. UX & Accessibility signals
     ux_checks: List[str] = []
     if "viewport" in low:
@@ -231,6 +270,8 @@ def generate_design_md(name: str, re_info: Dict) -> str:
     colors = ", ".join(f"`{c}`" for c in (re_info.get("colors") or [])) or "_none extracted_"
     fonts = ", ".join(f"`{f}`" for f in (re_info.get("fonts") or [])) or "_system-ui_"
     stack = ", ".join(re_info.get("detected_stack") or []) or "_custom_"
+    motion = ", ".join(re_info.get("motion_signals") or []) or "_none detected_"
+    richness = re_info.get("motion_richness") or "STATIC_MINIMAL"
     ux = ", ".join(re_info.get("ux_checks") or []) or "_verify manually_"
     tokens_block = "\n".join(f"- `{t}`" for t in (re_info.get("css_tokens") or [])) or "- _(No semantic CSS custom properties exposed in static HTML/CSS)_"
     return "\n".join(
@@ -238,7 +279,7 @@ def generate_design_md(name: str, re_info: Dict) -> str:
             f"# DESIGN.md — Reverse-Engineered Reference ({name})",
             "",
             f"- **Inspected URL:** {re_info.get('inspected_url', '')}",
-            f"- **Status:** HTTP `{re_info.get('http_status', 0)}` | **Stylesheets Parsed:** `{re_info.get('stylesheets_parsed', 0)}`",
+            f"- **Status:** HTTP `{re_info.get('http_status', 0)}` | **Stylesheets Parsed:** `{re_info.get('stylesheets_parsed', 0)}` | **Motion Tier:** `{richness}`",
             f"- **License Hygiene:** `{re_info.get('license_verdict', 'STUDY_PATTERNS_ONLY')}` *(Never copy branding/copy/logos — study layout, rhythm & tokens only)*",
             "",
             "## 1. Color Palette (Frequency-Ranked)",
@@ -252,6 +293,7 @@ def generate_design_md(name: str, re_info: Dict) -> str:
             "",
             "## 4. UI & Motion Stack",
             stack,
+            f"- **Motion Signals:** `{motion}`",
             "",
             "## 5. UX & Accessibility Signals",
             ux,
