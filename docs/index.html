@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI/UX Radar — Verified Design & Token Gallery</title>
+  <style>
+    :root { --bg: #0b0d12; --card: #131722; --border: #242b3d; --text: #e8ecf4; --muted: #8b95ab; --accent: #6366f1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 28px 20px; }
+    header { max-width: 1120px; margin: 0 auto 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 0.85rem; }
+    .filter-btn.active { background: var(--accent); border-color: var(--accent); }
+    main { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .cat-pill { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; color: #a5b4fc; background: #1e2235; padding: 3px 9px; border-radius: 6px; }
+    .badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+    .badge-green { background: #102a1f; color: #4ade80; }
+    .badge-amber { background: #2b2110; color: #fbbf24; }
+    h3 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
+    h3 a { color: var(--text); text-decoration: none; }
+    h3 a:hover { text-decoration: underline; }
+    .desc { margin: 0; color: var(--muted); font-size: 0.86rem; line-height: 1.45; }
+    .swatches { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .swatch { width: 42px; height: 28px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.18); cursor: pointer; position: relative; padding: 0; }
+    .swatch span { position: absolute; bottom: -18px; left: 0; font-size: 0.62rem; color: var(--muted); display: none; }
+    .swatch:hover span { display: block; }
+    .muted { color: var(--muted); font-size: 0.78rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: 0.74rem; background: #1b2130; color: #cbd5e1; padding: 3px 8px; border-radius: 5px; }
+    .card-actions { margin-top: auto; display: flex; gap: 8px; padding-top: 6px; }
+    .btn { font-size: 0.8rem; padding: 6px 11px; border-radius: 7px; border: 1px solid var(--border); background: transparent; color: var(--text); text-decoration: none; cursor: pointer; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🎨 UI/UX Radar — Verified Design &amp; Token Gallery</h1>
+      <div class="sub">Updated 2026-12-19 20:23 UTC · Click any swatch to copy hex · Open-Source (MIT)</div>
+    </div>
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterCat('ALL', this)">All</button>
+      <button class="filter-btn" onclick="filterCat('GAME', this)">🎮 Game</button>
+      <button class="filter-btn" onclick="filterCat('APP', this)">📱 App</button>
+      <button class="filter-btn" onclick="filterCat('WEBSITE', this)">🌐 Website</button>
+      <button class="filter-btn" onclick="filterCat('MATERIAL', this)">✨ Material</button>
+    </div>
+  </header>
+  <main>
+    
+            <article class="card" data-cat="APP">
+              <div class="card-top">
+                <span class="cat-pill">APP</span>
+                <span class="badge badge-amber">STUDY_PATTERNS_ONLY (STUDY_REFERENCE_ONLY)</span>
+              </div>
+              <h3><a href="https://smashingmagazine.com/2026/12/debugging-mobile-applications-real-devices/" target="_blank" rel="noopener noreferrer">Debugging Mobile Applications On Real Devices</a></h3>
+              <p class="desc">A mobile app can behave differently depending on the device, OS version, or network conditions. Here are the most common mobile app debugging challenges, along with best practices and tools for finding and fixing bugs on real Android and iO</p>
+              <div class="swatches"><button class="swatch" style="background:#ffffff" title="Copy #ffffff" onclick="copyText('#ffffff', this)"><span>#ffffff</span></button><button class="swatch" style="background:#d33a2c" title="Copy #d33a2c" onclick="copyText('#d33a2c', this)"><span>#d33a2c</span></button><button class="swatch" style="background:#666666" title="Copy #666666" onclick="copyText('#666666', this)"><span>#666666</span></button><button class="swatch" style="background:#006fc6" title="Copy #006fc6" onclick="copyText('#006fc6', this)"><span>#006fc6</span></button><button class="swatch" style="background:#333333" title="Copy #333333" onclick="copyText('#333333', this)"><span>#333333</span></button><button class="swatch" style="background:#137d54" title="Copy #137d54" onclick="copyText('#137d54', this)"><span>#137d54</span></button></div>
+              <div class="tags"><span class="tag">Elena</span><span class="tag">Mija</span><span class="tag">Fira Code</span></div>
+              <div class="card-actions">
+                <a class="btn" href="https://smashingmagazine.com/2026/12/debugging-mobile-applications-real-devices/" target="_blank" rel="noopener noreferrer">Source</a>
+                <button class="btn btn-primary" onclick="copyText(":root { --c1: #ffffff; --c2: #d33a2c; --c3: #666666; --c4: #006fc6; --c5: #333333; --c6: #137d54; }", this)">Copy CSS Tokens</button>
+              </div>
+            </article>
+            
+            <article class="card" data-cat="WEBSITE">
+              <div class="card-top">
+                <span class="cat-pill">WEBSITE</span>
+                <span class="badge badge-amber">STUDY_PATTERNS_ONLY (STUDY_REFERENCE_ONLY)</span>
+              </div>
+              <h3><a href="https://tympanus.net/codrops/2026/12/17/new-on-the-creative-web-1/" target="_blank" rel="noopener noreferrer">New on the Creative Web: Browser Games, Design References and Text That Catches Fire</a></h3>
+              <p class="desc">Our picks from the newest Discover entries, from text selections that catch fire to a design system for AI products.</p>
+              <div class="swatches"><button class="swatch" style="background:#ffffff" title="Copy #ffffff" onclick="copyText('#ffffff', this)"><span>#ffffff</span></button><button class="swatch" style="background:#000000" title="Copy #000000" onclick="copyText('#000000', this)"><span>#000000</span></button><button class="swatch" style="background:#dddddd" title="Copy #dddddd" onclick="copyText('#dddddd', this)"><span>#dddddd</span></button><button class="swatch" style="background:#b9b9b9" title="Copy #b9b9b9" onclick="copyText('#b9b9b9', this)"><span>#b9b9b9</span></button><button class="swatch" style="background:#1e1e20" title="Copy #1e1e20" onclick="copyText('#1e1e20', this)"><span>#1e1e20</span></button><button class="swatch" style="background:#26272e" title="Copy #26272e" onclick="copyText('#26272e', this)"><span>#26272e</span></button></div>
+              <div class="tags"><span class="tag">Three.js / WebGL</span><span class="tag">InterVariable</span><span class="tag">AlphaLyrae</span><span class="tag">Helvetica</span></div>
+              <div class="card-actions">
+                <a class="btn" href="https://tympanus.net/codrops/2026/12/17/new-on-the-creative-web-1/" target="_blank" rel="noopener noreferrer">Source</a>
+                <button class="btn btn-primary" onclick="copyText(":root { --c1: #ffffff; --c2: #000000; --c3: #dddddd; --c4: #b9b9b9; --c5: #1e1e20; --c6: #26272e; }", this)">Copy CSS Tokens</button>
+              </div>
+            </article>
+            
+            <article class="card" data-cat="WEBSITE">
+              <div class="card-top">
+                <span class="cat-pill">WEBSITE</span>
+                <span class="badge badge-amber">STUDY_PATTERNS_ONLY (STUDY_REFERENCE_ONLY)</span>
+              </div>
+              <h3><a href="https://tympanus.net/codrops/2026/12/15/orchestrated/" target="_blank" rel="noopener noreferrer">A Synth, a Timeline Editor and a CMS for One: The Custom Tools Behind Orchestrated</a></h3>
+              <p class="desc">A synth, a GSAP timeline editor and a case CMS, built with AI to tune every detail of the Orchestrated portfolio.</p>
+              <div class="swatches"><button class="swatch" style="background:#ffffff" title="Copy #ffffff" onclick="copyText('#ffffff', this)"><span>#ffffff</span></button><button class="swatch" style="background:#000000" title="Copy #000000" onclick="copyText('#000000', this)"><span>#000000</span></button><button class="swatch" style="background:#dddddd" title="Copy #dddddd" onclick="copyText('#dddddd', this)"><span>#dddddd</span></button><button class="swatch" style="background:#b9b9b9" title="Copy #b9b9b9" onclick="copyText('#b9b9b9', this)"><span>#b9b9b9</span></button><button class="swatch" style="background:#1e1e20" title="Copy #1e1e20" onclick="copyText('#1e1e20', this)"><span>#1e1e20</span></button><button class="swatch" style="background:#26272e" title="Copy #26272e" onclick="copyText('#26272e', this)"><span>#26272e</span></button></div>
+              <div class="tags"><span class="tag">GSAP / ScrollTrigger</span><span class="tag">Three.js / WebGL</span><span class="tag">InterVariable</span><span class="tag">AlphaLyrae</span><span class="tag">Helvetica</span></div>
+              <div class="card-actions">
+                <a class="btn" href="https://tympanus.net/codrops/2026/12/15/orchestrated/" target="_blank" rel="noopener noreferrer">Source</a>
+                <button class="btn btn-primary" onclick="copyText(":root { --c1: #ffffff; --c2: #000000; --c3: #dddddd; --c4: #b9b9b9; --c5: #1e1e20; --c6: #26272e; }", this)">Copy CSS Tokens</button>
+              </div>
+            </article>
+            
+            <article class="card" data-cat="MATERIAL">
+              <div class="card-top">
+                <span class="cat-pill">MATERIAL</span>
+                <span class="badge badge-amber">STUDY_PATTERNS_ONLY (STUDY_REFERENCE_ONLY)</span>
+              </div>
+              <h3><a href="https://tympanus.net/codrops/2026/12/18/emotion-agency/" target="_blank" rel="noopener noreferrer">Technology as Emotion: Building the Emotion Agency Website as a Single World</a></h3>
+              <p class="desc">Turning a studio website into a single WebGL world, where every page is a place you travel to.</p>
+              <div class="swatches"><button class="swatch" style="background:#ffffff" title="Copy #ffffff" onclick="copyText('#ffffff', this)"><span>#ffffff</span></button><button class="swatch" style="background:#003399" title="Copy #003399" onclick="copyText('#003399', this)"><span>#003399</span></button><button class="swatch" style="background:#000000" title="Copy #000000" onclick="copyText('#000000', this)"><span>#000000</span></button><button class="swatch" style="background:#dddddd" title="Copy #dddddd" onclick="copyText('#dddddd', this)"><span>#dddddd</span></button><button class="swatch" style="background:#003388" title="Copy #003388" onclick="copyText('#003388', this)"><span>#003388</span></button><button class="swatch" style="background:#f0f0f0" title="Copy #f0f0f0" onclick="copyText('#f0f0f0', this)"><span>#f0f0f0</span></button></div>
+              <div class="tags"><span class="tag">GSAP / ScrollTrigger</span><span class="tag">Three.js / WebGL</span><span class="tag">InterVariable</span><span class="tag">AlphaLyrae</span><span class="tag">Helvetica</span></div>
+              <div class="card-actions">
+                <a class="btn" href="https://tympanus.net/codrops/2026/12/18/emotion-agency/" target="_blank" rel="noopener noreferrer">Source</a>
+                <button class="btn btn-primary" onclick="copyText(":root { --c1: #ffffff; --c2: #003399; --c3: #000000; --c4: #dddddd; --c5: #003388; --c6: #f0f0f0; }", this)">Copy CSS Tokens</button>
+              </div>
+            </article>
+            
+            <article class="card" data-cat="MATERIAL">
+              <div class="card-top">
+                <span class="cat-pill">MATERIAL</span>
+                <span class="badge badge-amber">STUDY_PATTERNS_ONLY (STUDY_REFERENCE_ONLY)</span>
+              </div>
+              <h3><a href="https://tympanus.net/codrops/2026/12/17/mittel-grotesk-variable-font/" target="_blank" rel="noopener noreferrer">Letters Off an Enamel Sign: Designing the Mittel Grotesk Variable Font with an AI Agent</a></h3>
+              <p class="desc">How a signage-inspired variable font came together, from hand-drawn key letters and design tokens to a working font file.</p>
+              <div class="swatches"><button class="swatch" style="background:#ffffff" title="Copy #ffffff" onclick="copyText('#ffffff', this)"><span>#ffffff</span></button><button class="swatch" style="background:#000000" title="Copy #000000" onclick="copyText('#000000', this)"><span>#000000</span></button><button class="swatch" style="background:#dddddd" title="Copy #dddddd" onclick="copyText('#dddddd', this)"><span>#dddddd</span></button><button class="swatch" style="background:#f0f0f0" title="Copy #f0f0f0" onclick="copyText('#f0f0f0', this)"><span>#f0f0f0</span></button><button class="swatch" style="background:#b9b9b9" title="Copy #b9b9b9" onclick="copyText('#b9b9b9', this)"><span>#b9b9b9</span></button><button class="swatch" style="background:#1e1e20" title="Copy #1e1e20" onclick="copyText('#1e1e20', this)"><span>#1e1e20</span></button></div>
+              <div class="tags"><span class="tag">GSAP / ScrollTrigger</span><span class="tag">Three.js / WebGL</span><span class="tag">InterVariable</span><span class="tag">AlphaLyrae</span><span class="tag">Helvetica</span></div>
+              <div class="card-actions">
+                <a class="btn" href="https://tympanus.net/codrops/2026/12/17/mittel-grotesk-variable-font/" target="_blank" rel="noopener noreferrer">Source</a>
+                <button class="btn btn-primary" onclick="copyText(":root { --c1: #ffffff; --c2: #000000; --c3: #dddddd; --c4: #f0f0f0; --c5: #b9b9b9; --c6: #1e1e20; }", this)">Copy CSS Tokens</button>
+              </div>
+            </article>
+            
+            <article class="card" data-cat="MATERIAL">
+              <div class="card-top">
+                <span class="cat-pill">MATERIAL</span>
+                <span class="badge badge-amber">STUDY_PATTERNS_ONLY (STUDY_REFERENCE_ONLY)</span>
+              </div>
+              <h3><a href="https://tympanus.net/codrops/2026/12/16/3d-chess-game-threejs-webgpu/" target="_blank" rel="noopener noreferrer">Building a 3D Chess Game with Animated Characters in Three.js and WebGPU</a></h3>
+              <p class="desc">How Little Kingdom Chess was built with Three.js and WebGPU, from toon outlines and trampled grass to animated captures and a chess AI.</p>
+              <div class="swatches"><button class="swatch" style="background:#ffffff" title="Copy #ffffff" onclick="copyText('#ffffff', this)"><span>#ffffff</span></button><button class="swatch" style="background:#003399" title="Copy #003399" onclick="copyText('#003399', this)"><span>#003399</span></button><button class="swatch" style="background:#000000" title="Copy #000000" onclick="copyText('#000000', this)"><span>#000000</span></button><button class="swatch" style="background:#dddddd" title="Copy #dddddd" onclick="copyText('#dddddd', this)"><span>#dddddd</span></button><button class="swatch" style="background:#b9b9b9" title="Copy #b9b9b9" onclick="copyText('#b9b9b9', this)"><span>#b9b9b9</span></button><button class="swatch" style="background:#1e1e20" title="Copy #1e1e20" onclick="copyText('#1e1e20', this)"><span>#1e1e20</span></button></div>
+              <div class="tags"><span class="tag">GSAP / ScrollTrigger</span><span class="tag">Three.js / WebGL</span><span class="tag">InterVariable</span><span class="tag">AlphaLyrae</span><span class="tag">Helvetica</span></div>
+              <div class="card-actions">
+                <a class="btn" href="https://tympanus.net/codrops/2026/12/16/3d-chess-game-threejs-webgpu/" target="_blank" rel="noopener noreferrer">Source</a>
+                <button class="btn btn-primary" onclick="copyText(":root { --c1: #ffffff; --c2: #003399; --c3: #000000; --c4: #dddddd; --c5: #b9b9b9; --c6: #1e1e20; }", this)">Copy CSS Tokens</button>
+              </div>
+            </article>
+            
+            <article class="card" data-cat="WEBSITE">
+              <div class="card-top">
+                <span class="cat-pill">WEBSITE</span>
+                <span class="badge badge-amber">STUDY_PATTERNS_ONLY (STUDY_REFERENCE_ONLY)</span>
+              </div>
+              <h3><a href="https://tympanus.net/codrops/2026/12/14/adam-perlis-if-you-speak-design/" target="_blank" rel="noopener noreferrer">If You Speak Design: Adam Perlis on Building Alone, Listening First and the Designer’s Advantage</a></h3>
+              <p class="desc">Academy UX founder Adam Perlis on why designers are best placed to build now, design systems before screens, and listening first.</p>
+              <div class="swatches"><button class="swatch" style="background:#ffffff" title="Copy #ffffff" onclick="copyText('#ffffff', this)"><span>#ffffff</span></button><button class="swatch" style="background:#000000" title="Copy #000000" onclick="copyText('#000000', this)"><span>#000000</span></button><button class="swatch" style="background:#dddddd" title="Copy #dddddd" onclick="copyText('#dddddd', this)"><span>#dddddd</span></button><button class="swatch" style="background:#485ae1" title="Copy #485ae1" onclick="copyText('#485ae1', this)"><span>#485ae1</span></button><button class="swatch" style="background:#b9b9b9" title="Copy #b9b9b9" onclick="copyText('#b9b9b9', this)"><span>#b9b9b9</span></button><button class="swatch" style="background:#1e1e20" title="Copy #1e1e20" onclick="copyText('#1e1e20', this)"><span>#1e1e20</span></button></div>
+              <div class="tags"><span class="tag">Tailwind CSS</span><span class="tag">InterVariable</span><span class="tag">AlphaLyrae</span><span class="tag">Helvetica</span></div>
+              <div class="card-actions">
+                <a class="btn" href="https://tympanus.net/codrops/2026/12/14/adam-perlis-if-you-speak-design/" target="_blank" rel="noopener noreferrer">Source</a>
+                <button class="btn btn-primary" onclick="copyText(":root { --c1: #ffffff; --c2: #000000; --c3: #dddddd; --c4: #485ae1; --c5: #b9b9b9; --c6: #1e1e20; }", this)">Copy CSS Tokens</button>
+              </div>
+            </article>
+            
+            <article class="card" data-cat="WEBSITE">
+              <div class="card-top">
+                <span class="cat-pill">WEBSITE</span>
+                <span class="badge badge-amber">STUDY_PATTERNS_ONLY (STUDY_REFERENCE_ONLY)</span>
+              </div>
+              <h3><a href="https://tympanus.net/codrops/2026/12/14/agents-ui-experts-chromatic/" target="_blank" rel="noopener noreferrer">How to Turn Agents into UI Experts with Chromatic</a></h3>
+              <p class="desc">Giving coding agents a way to check their own UI work, with Storybook stories, Chromatic checks and the Chromatic MCP.</p>
+              <div class="swatches"><button class="swatch" style="background:#ffffff" title="Copy #ffffff" onclick="copyText('#ffffff', this)"><span>#ffffff</span></button><button class="swatch" style="background:#000000" title="Copy #000000" onclick="copyText('#000000', this)"><span>#000000</span></button><button class="swatch" style="background:#003399" title="Copy #003399" onclick="copyText('#003399', this)"><span>#003399</span></button><button class="swatch" style="background:#dddddd" title="Copy #dddddd" onclick="copyText('#dddddd', this)"><span>#dddddd</span></button><button class="swatch" style="background:#b9b9b9" title="Copy #b9b9b9" onclick="copyText('#b9b9b9', this)"><span>#b9b9b9</span></button><button class="swatch" style="background:#1e1e20" title="Copy #1e1e20" onclick="copyText('#1e1e20', this)"><span>#1e1e20</span></button></div>
+              <div class="tags"><span class="tag">InterVariable</span><span class="tag">AlphaLyrae</span><span class="tag">Helvetica</span></div>
+              <div class="card-actions">
+                <a class="btn" href="https://tympanus.net/codrops/2026/12/14/agents-ui-experts-chromatic/" target="_blank" rel="noopener noreferrer">Source</a>
+                <button class="btn btn-primary" onclick="copyText(":root { --c1: #ffffff; --c2: #000000; --c3: #003399; --c4: #dddddd; --c5: #b9b9b9; --c6: #1e1e20; }", this)">Copy CSS Tokens</button>
+              </div>
+            </article>
+            
+  </main>
+  <script>
+    function filterCat(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.card').forEach(c => {
+        c.style.display = (cat === 'ALL' || c.dataset.cat === cat) ? 'flex' : 'none';
+      });
+    }
+    function copyText(txt, el) {
+      navigator.clipboard.writeText(txt);
+      const prev = el.textContent;
+      if (el.classList.contains('btn')) { el.textContent = 'Copied!'; setTimeout(() => el.textContent = prev, 1200); }
+    }
+  </script>
+</body>
+</html>

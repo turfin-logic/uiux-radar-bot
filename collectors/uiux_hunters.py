@@ -1,6 +1,8 @@
 """
-Multi-Category UI/UX Discovery Collectors (Games, Mobile Apps, Websites, Creative Material).
-100% pure Python stdlib — zero API keys required.
+Multi-Category UI/UX Discovery Collectors v2 (Strict Anti-Noise Filtering).
+Eliminates backend/interview/roadmap noise (e.g. 'system-design-mastery') and
+strictly surfaces real UI/UX kits, game HUD/shaders, mobile UI libraries, and
+live web motion demos. Pure Python stdlib — $0 API cost.
 """
 
 from __future__ import annotations
@@ -16,14 +18,35 @@ from typing import Callable, Dict, List, Optional, Tuple
 from engine.re_inspector import is_safe_public_url, scrub_text
 
 
-USER_AGENT = "UIUXRadarBot/1.0 (+https://github.com/turfin-logic/uiux-radar-bot)"
+USER_AGENT = "UIUXRadarBot/2.0 (+https://github.com/turfin-logic/uiux-radar-bot)"
 
 DESIGN_RSS_FEEDS = [
     ("Codrops (Web Motion & Creative UI)", "WEBSITE", "https://tympanus.net/codrops/feed/", 8),
     ("Smashing Magazine (UX & Design Systems)", "WEBSITE", "https://www.smashingmagazine.com/feed/", 6),
     ("CSS-Tricks (CSS & Micro-Interactions)", "MATERIAL", "https://css-tricks.com/feed/", 6),
-    ("Product Hunt (App & UI Launches)", "APP", "https://www.producthunt.com/feed", 8),
 ]
+
+# Hard noise blocklist so backend/interview/LLM-wrapper repos never pollute UI/UX drops
+_NON_UI_NOISE = (
+    "system-design",
+    "system design",
+    "interview",
+    "leetcode",
+    "roadmap",
+    "awesome-",
+    "prompt-engineering",
+    "trading-bot",
+    "crypto-bot",
+    "mcp-server",
+)
+
+_UI_PROOF_WORDS = (
+    "ui", "ux", "component", "components", "design system", "design-system",
+    "tailwind", "shadcn", "css", "animation", "motion", "shader", "hud",
+    "theme", "icon", "icons", "font", "typography", "swiftui", "flutter",
+    "react native", "expo", "godot", "unity", "threejs", "webgl", "canvas",
+    "svg", "lottie", "layout", "figma", "palette", "token", "micro-interaction",
+)
 
 
 def _http_get(url: str, token: str = "", accept: str = "*/*", timeout: int = 14) -> str:
@@ -37,37 +60,44 @@ def _http_get(url: str, token: str = "", accept: str = "*/*", timeout: int = 14)
         return resp.read().decode("utf-8", errors="replace")
 
 
+def is_genuine_uiux(title: str, description: str, topics: Optional[List[str]] = None) -> bool:
+    blob = f"{title} {description} {' '.join(topics or [])}".lower()
+    if any(bad in blob for bad in _NON_UI_NOISE):
+        return False
+    return any(re.search(r"\b" + re.escape(w) + r"\b", blob) for w in _UI_PROOF_WORDS)
+
+
 def _classify_category(text: str, default_cat: str = "WEBSITE") -> str:
     blob = (text or "").lower()
     if any(k in blob for k in ("godot", "unity", "game ui", "hud", "shader", "bevy", "unreal", "pixel art", "rpg")):
         return "GAME"
     if any(k in blob for k in ("swiftui", "flutter", "react native", "expo", "jetpack compose", "ios", "android", "mobile")):
         return "APP"
-    if any(k in blob for k in ("icon", "font", "lottie", "3d", "threejs", "webgl", "svg", "palette", "token", "animation", "motion", "glsl")):
+    if any(k in blob for k in ("icon", "font", "lottie", "3d", "threejs", "webgl", "svg", "palette", "token", "animation", "motion", "glsl", "css")):
         return "MATERIAL"
     return default_cat
 
 
 def fetch_github_uiux_repos(
     token: str = "",
-    days_back: int = 30,
-    limit: int = 16,
+    days_back: int = 45,
+    limit: int = 18,
     fetcher: Optional[Callable[[str, str], str]] = None,
 ) -> Tuple[List[Dict], Dict]:
-    """Discovers verified open-source UI/UX libraries, game UIs, mobile kits, and motion tools on GitHub."""
+    """Discovers strictly verified UI/UX component libraries, game HUDs/shaders, and mobile UI kits."""
     since = (datetime.now(timezone.utc) - timedelta(days=days_back)).strftime("%Y-%m-%d")
     queries = [
-        ("WEBSITE", f"(design-system OR shadcn OR tailwind OR ui-components OR framer-motion) created:>={since} stars:>=25"),
-        ("GAME", f"(\"game ui\" OR godot-ui OR \"hud\" OR shader) created:>={since} stars:>=15"),
-        ("APP", f"(swiftui OR \"react native\" OR flutter OR \"jetpack compose\") ui created:>={since} stars:>=20"),
-        ("MATERIAL", f"(icons OR lottie OR threejs OR webgl OR micro-interactions) created:>={since} stars:>=20"),
+        ("WEBSITE", f"(topic:ui-components OR topic:design-system OR topic:shadcn OR topic:tailwindcss) created:>={since} stars:>=20"),
+        ("GAME", f"(topic:godot-ui OR topic:game-ui OR topic:shaders OR \"game hud\") created:>={since} stars:>=10"),
+        ("APP", f"(topic:swiftui OR topic:flutter-ui OR topic:react-native-ui OR topic:jetpack-compose) created:>={since} stars:>=15"),
+        ("MATERIAL", f"(topic:icons OR topic:animation OR topic:threejs OR topic:webgl OR topic:micro-interactions) created:>={since} stars:>=15"),
     ]
     get_fn = fetcher or (lambda u, t: _http_get(u, token=t, accept="application/vnd.github+json"))
     seen = set()
     items: List[Dict] = []
 
     for default_cat, q in queries:
-        encoded = urllib.parse.urlencode({"q": q, "sort": "stars", "order": "desc", "per_page": 6})
+        encoded = urllib.parse.urlencode({"q": q, "sort": "stars", "order": "desc", "per_page": 8})
         url = f"https://api.github.com/search/repositories?{encoded}"
         try:
             data = json.loads(get_fn(url, token))
@@ -79,15 +109,18 @@ def fetch_github_uiux_repos(
             html_url = str(repo.get("html_url") or "").strip()
             if not html_url or html_url in seen or not is_safe_public_url(html_url):
                 continue
-            seen.add(html_url)
             full_name = scrub_text(repo.get("full_name") or "", 120)
             desc = scrub_text(repo.get("description") or "", 260)
+            topics = repo.get("topics") or []
+            if not is_genuine_uiux(full_name, desc, topics):
+                continue
+            seen.add(html_url)
+
             homepage = str(repo.get("homepage") or "").strip()
-            if homepage and not is_safe_public_url(homepage):
+            if homepage and (not is_safe_public_url(homepage) or "github.com" in homepage.lower()):
                 homepage = ""
             stars = int(repo.get("stargazers_count") or 0)
             lic = (repo.get("license") or {}).get("spdx_id") or "UNSPECIFIED"
-            topics = repo.get("topics") or []
             cat = _classify_category(f"{full_name} {desc} {' '.join(topics)}", default_cat=default_cat)
             items.append(
                 {
@@ -105,7 +138,8 @@ def fetch_github_uiux_repos(
                 }
             )
 
-    items.sort(key=lambda x: x.get("stars", 0), reverse=True)
+    # Prefer repos that have a real live demo_url + high stars
+    items.sort(key=lambda x: (1 if x.get("demo_url") else 0, x.get("stars", 0)), reverse=True)
     items = items[:limit]
     return items, {"source": "GitHub UI/UX", "status": "ok" if items else "no_results", "count": len(items)}
 
@@ -113,7 +147,7 @@ def fetch_github_uiux_repos(
 def fetch_design_rss_feeds(
     fetcher: Optional[Callable[[str], str]] = None,
 ) -> Tuple[List[Dict], List[Dict]]:
-    """Collects verified articles, motion breakdowns, and UI launches from top design RSS/Atom feeds."""
+    """Collects verified design breakdowns and motion tutorials from Codrops, Smashing, CSS-Tricks."""
     get_fn = fetcher or (lambda u: _http_get(u))
     all_items: List[Dict] = []
     health: List[Dict] = []
@@ -138,37 +172,6 @@ def fetch_design_rss_feeds(
                     items.append(
                         {
                             "id": f"rss:{link.lower()}",
-                            "category": cat,
-                            "source": name,
-                            "title": title,
-                            "description": desc,
-                            "url": link,
-                            "demo_url": link,
-                            "stars": 0,
-                            "license": "STUDY_REFERENCE_ONLY",
-                        }
-                    )
-        else:
-            ns = {"atom": "http://www.w3.org/2005/Atom"}
-            entries = root.findall("atom:entry", ns) or root.findall("entry")
-            for entry in entries[:lim]:
-                t_el = entry.find("atom:title", ns)
-                if t_el is None:
-                    t_el = entry.find("title")
-                l_el = entry.find("atom:link", ns)
-                if l_el is None:
-                    l_el = entry.find("link")
-                c_el = entry.find("atom:summary", ns)
-                if c_el is None:
-                    c_el = entry.find("atom:content", ns)
-                title = scrub_text(re.sub(r"<[^>]+>", " ", (t_el.text if t_el is not None else "") or ""), 160)
-                link = ((l_el.attrib.get("href") if l_el is not None else "") or "").strip()
-                desc = scrub_text(re.sub(r"<[^>]+>", " ", (c_el.text if c_el is not None else "") or ""), 240)
-                if title and is_safe_public_url(link):
-                    cat = _classify_category(f"{title} {desc}", default_cat=default_cat)
-                    items.append(
-                        {
-                            "id": f"atom:{link.lower()}",
                             "category": cat,
                             "source": name,
                             "title": title,
